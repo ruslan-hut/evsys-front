@@ -488,23 +488,6 @@
   color: var(--color-text-muted);
 }
 
-/* Native text elements for dark theme (legal pages, etc.) */
-.dark-theme h1,
-.dark-theme h2,
-.dark-theme h3,
-.dark-theme h4,
-.dark-theme h5,
-.dark-theme h6 {
-  color: var(--color-text-primary);
-}
-
-.dark-theme p,
-.dark-theme li,
-.dark-theme span,
-.dark-theme div {
-  color: var(--color-text-primary);
-}
-
 .dark-theme a {
   color: var(--color-accent);
 }
