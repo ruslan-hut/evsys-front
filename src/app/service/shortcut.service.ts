@@ -26,6 +26,7 @@ const COMMANDS: Command[] = [
   { id: 'points', labelKey: 'shortcuts.commands.points', groupKey: 'shortcuts.groups.operations', icon: 'ev_station', hint: 'g p', route: '/points', keywords: 'chargers stations' },
   { id: 'transactions', labelKey: 'shortcuts.commands.transactions', groupKey: 'shortcuts.groups.operations', icon: 'receipt_long', hint: 'g t', route: '/transactions', adminOnly: true, keywords: 'sessions charges' },
 
+  { id: 'overview', labelKey: 'shortcuts.commands.overview', groupKey: 'shortcuts.groups.monitoring', icon: 'space_dashboard', hint: 'g o', route: '/overview', adminOnly: true, keywords: 'dashboard live load sessions online errors' },
   { id: 'dashboard', labelKey: 'shortcuts.commands.dashboard', groupKey: 'shortcuts.groups.monitoring', icon: 'insights', hint: 'g d', route: '/dashboard', adminOnly: true, keywords: 'consumption chart' },
   { id: 'statistic', labelKey: 'shortcuts.commands.statistic', groupKey: 'shortcuts.groups.monitoring', icon: 'bar_chart', route: '/statistic', adminOnly: true },
   { id: 'uptime', labelKey: 'shortcuts.commands.uptime', groupKey: 'shortcuts.groups.monitoring', icon: 'monitor_heart', route: '/reports?tab=uptime', adminOnly: true },
@@ -52,6 +53,7 @@ const GOTO_KEYS: Record<string, string> = {
   p: '/points',
   t: '/transactions',
   d: '/dashboard',
+  o: '/overview',
   u: '/users',
   l: '/log/system',
   r: '/reports',

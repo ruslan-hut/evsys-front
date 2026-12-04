@@ -20,6 +20,9 @@
           @if (isAdmin) {
             <mat-divider />
             <div class="hdr-menu-section-label">{{ 'header.monitoring' | translate }}</div>
+            <button mat-menu-item (click)="navigateTo('/overview')">
+              <mat-icon>space_dashboard</mat-icon><span>{{ 'header.overview' | translate }}</span>
+            </button>
             <button mat-menu-item (click)="navigateTo('/dashboard')">
               <mat-icon>insights</mat-icon><span>{{ 'header.consumptionChart' | translate }}</span>
             </button>
@@ -134,6 +137,9 @@
               <mat-icon class="hdr-caret">expand_more</mat-icon>
             </button>
             <mat-menu #reportMenu="matMenu" class="hdr-menu-panel">
+              <button mat-menu-item (click)="navigateTo('/overview')">
+                <mat-icon>space_dashboard</mat-icon><span>{{ 'header.overview' | translate }}</span>
+              </button>
               <button mat-menu-item (click)="navigateTo('/dashboard')">
                 <mat-icon>insights</mat-icon><span>{{ 'header.consumptionChart' | translate }}</span>
               </button>

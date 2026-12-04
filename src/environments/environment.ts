@@ -23,6 +23,7 @@ export const environment = {
   exportReport: '/export',
   powerReport: '/power',
   concurrencyReport: '/concurrency',
+  dashboardReport: '/dashboard',
   mailSubscriptions: '/mail/subscriptions',
   paymentRetries: '/payment/retries',
   webhooks: '/webhooks',

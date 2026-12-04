@@ -152,6 +152,11 @@ export const routes: Routes = [
     loadComponent: () => import('./components/statistic/statistic.component').then(m => m.StatisticComponent)
   },
   {
+    path: 'overview',
+    loadComponent: () => import('./components/overview/overview.component').then(m => m.OverviewComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'dashboard',
     loadComponent: () => import('./components/dashboard/dashboard.component').then(m => m.DashboardComponent)
   },

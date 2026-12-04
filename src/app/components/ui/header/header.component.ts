@@ -44,7 +44,7 @@ export class HeaderComponent implements OnInit, AfterContentChecked {
   isHandset$ = this.breakpointObserver.observe(Breakpoints.Handset);
 
   /** Routes that light up each top-level nav group. */
-  private static readonly MONITORING_ROUTES = ['/dashboard', '/statistic', '/reports', '/export'];
+  private static readonly MONITORING_ROUTES = ['/overview', '/dashboard', '/statistic', '/reports', '/export'];
   private static readonly MANAGE_ROUTES = ['/users', '/user-tags', '/mail-subscriptions', '/ai-analysis', '/webhooks', '/log/', '/payment-retries'];
 
   /** True when the current URL belongs to this nav destination. */

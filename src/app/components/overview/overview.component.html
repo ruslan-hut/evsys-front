@@ -1,0 +1,122 @@
+<div class="overview">
+  <div class="overview-toolbar">
+    <mat-form-field appearance="outline" class="overview-location" subscriptSizing="dynamic">
+      <mat-label>{{ 'overview.location' | translate }}</mat-label>
+      <mat-select [value]="locationId()" (selectionChange)="selectLocation($event.value)">
+        <mat-option [value]="allLocations">{{ 'overview.allLocations' | translate }}</mat-option>
+        @for (loc of locations(); track loc.id) {
+          <mat-option [value]="loc.id">{{ loc.name || loc.id }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-button-toggle-group class="overview-period"
+                             [value]="period()" (change)="selectPeriod($event.value)"
+                             [attr.aria-label]="'overview.period' | translate">
+      @for (p of periods; track p) {
+        <mat-button-toggle [value]="p">{{ 'overview.periods.' + p | translate }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    <span class="overview-updated">
+      @if (failed()) {
+        <mat-icon class="overview-updated-icon overview-updated-icon--error">cloud_off</mat-icon>
+        {{ 'overview.updateFailed' | translate }}
+      } @else if (data()) {
+        {{ 'overview.updated' | translate }} <span class="timestamp">{{ generatedAt() | date:'HH:mm:ss' }}</span>
+      }
+    </span>
+    <button mat-icon-button (click)="reload()" [disabled]="loading()"
+            [attr.aria-label]="'overview.refresh' | translate" [matTooltip]="'overview.refresh' | translate">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </div>
+
+  <div class="overview-progress">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+  </div>
+
+  @if (data(); as d) {
+    <div class="overview-tiles">
+      <mat-card class="overview-tile">
+        <div class="overview-tile-label"><mat-icon>bolt</mat-icon>{{ 'overview.activeSessions' | translate }}</div>
+        <div class="overview-tile-value numeric">{{ d.active_sessions }}</div>
+        <div class="overview-tile-caption">
+          {{ 'overview.connectorsAvailable' | translate: { available: d.connectors.available, total: d.connectors.total } }}
+        </div>
+      </mat-card>
+
+      <mat-card class="overview-tile">
+        <div class="overview-tile-label"><mat-icon>ev_station</mat-icon>{{ 'overview.stationsOnline' | translate }}</div>
+        <div class="overview-tile-value numeric">
+          {{ d.charge_points.online }}<span class="overview-tile-unit">/ {{ d.charge_points.total }}</span>
+        </div>
+        <div class="overview-tile-caption" [class.overview-tile-caption--warn]="d.charge_points.offline > 0">
+          @if (d.charge_points.offline > 0) {
+            {{ 'overview.offline' | translate: { count: d.charge_points.offline } }}
+          } @else {
+            {{ 'overview.allOnline' | translate }}
+          }
+        </div>
+      </mat-card>
+
+      <mat-card class="overview-tile">
+        <div class="overview-tile-label"><mat-icon>electric_meter</mat-icon>{{ 'overview.currentLoad' | translate }}</div>
+        <div class="overview-tile-value numeric">
+          {{ d.power_w / 1000 | number:'1.1-1' }}<span class="overview-tile-unit">kW</span>
+        </div>
+        <div class="overview-tile-caption">
+          {{ 'overview.peak12h' | translate: { value: (peakKw() | number:'1.1-1') } }}
+        </div>
+      </mat-card>
+
+      <mat-card class="overview-tile">
+        <div class="overview-tile-label"><mat-icon>receipt_long</mat-icon>{{ 'overview.transactions' | translate }}</div>
+        <div class="overview-tile-value numeric">{{ d.transactions }}</div>
+        <div class="overview-tile-caption">{{ 'overview.finished.' + period() | translate }}</div>
+      </mat-card>
+
+      <mat-card class="overview-tile">
+        <div class="overview-tile-label"><mat-icon>battery_charging_full</mat-icon>{{ 'overview.energy' | translate }}</div>
+        <div class="overview-tile-value numeric">
+          {{ d.energy_wh / 1000 | number:'1.0-1' }}<span class="overview-tile-unit">kWh</span>
+        </div>
+        <div class="overview-tile-caption">
+          {{ 'overview.perSession' | translate: { value: (averageKwh() | number:'1.1-1') } }}
+        </div>
+      </mat-card>
+
+      <mat-card class="overview-tile">
+        <div class="overview-tile-label"><mat-icon>error_outline</mat-icon>{{ 'overview.errors' | translate }}</div>
+        <div class="overview-tile-value numeric" [class.overview-tile-value--error]="d.errors > 0">{{ d.errors }}</div>
+        <div class="overview-tile-caption" [class.overview-tile-caption--error]="d.problems > 0">
+          @if (d.problems > 0) {
+            {{ 'overview.problemsNow' | translate: { count: d.problems } }}
+          } @else {
+            {{ 'overview.noProblems' | translate }}
+          }
+        </div>
+      </mat-card>
+    </div>
+
+    <mat-card class="overview-chart-card">
+      <div class="overview-chart-header">
+        <span class="overview-chart-title">{{ 'overview.load12h' | translate }}</span>
+        <span class="overview-chart-scope">
+          {{ locationId() ? locationName(locationId()) : ('overview.allLocations' | translate) }}
+        </span>
+      </div>
+      @if (d.load.length) {
+        <div class="overview-chart">
+          <app-load-chart [points]="d.load" [until]="generatedAt()" />
+        </div>
+      } @else {
+        <div class="no-data">{{ 'overview.noLoad' | translate }}</div>
+      }
+    </mat-card>
+  } @else if (failed()) {
+    <div class="no-data">{{ 'overview.loadFailed' | translate }}</div>
+  }
+</div>

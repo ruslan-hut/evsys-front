@@ -4,7 +4,7 @@ import { AccountService } from '../service/account.service';
 import { LocalStorageService } from '../service/local-storage.service';
 import { map, take } from 'rxjs/operators';
 
-const ADMIN_OPERATOR_PAGES = ['/points', '/dashboard', '/reports', '/log/system'];
+const ADMIN_OPERATOR_PAGES = ['/overview', '/points', '/dashboard', '/reports', '/log/system'];
 const USER_PAGES = ['/points'];
 
 export const homeRedirectGuard: CanActivateFn = () => {
@@ -17,7 +17,7 @@ export const homeRedirectGuard: CanActivateFn = () => {
     map(() => {
       const isAdminOrOperator = accountService.isAdmin || accountService.isOperator;
       const allowedPages = isAdminOrOperator ? ADMIN_OPERATOR_PAGES : USER_PAGES;
-      const defaultPage = isAdminOrOperator ? '/dashboard' : '/points';
+      const defaultPage = isAdminOrOperator ? '/overview' : '/points';
 
       const storedStartPage = localStorageService.getStartPage();
       const targetPage = storedStartPage && allowedPages.includes(storedStartPage)

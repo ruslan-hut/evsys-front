@@ -1,0 +1,19 @@
+<ngx-charts-area-chart
+  [results]="series()"
+  [scheme]="scheme"
+  [xAxis]="true"
+  [yAxis]="true"
+  [showGridLines]="true"
+  [roundDomains]="true"
+  [xAxisTickFormatting]="formatTime"
+  [yAxisTickFormatting]="formatKw"
+  [animations]="false">
+  <ng-template #seriesTooltipTemplate let-model="model">
+    @if (model.length) {
+      <div class="load-chart-tooltip">
+        <span class="timestamp">{{ formatTime(model[0].name) }}</span>
+        <span class="numeric">{{ model[0].value | number:'1.1-1' }} kW</span>
+      </div>
+    }
+  </ng-template>
+</ngx-charts-area-chart>

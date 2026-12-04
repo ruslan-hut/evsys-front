@@ -66,7 +66,8 @@
     "back": "Volver",
     "profile": "Perfil: {{name}}",
     "webhooks": "Webhooks",
-    "aiAnalysis": "Análisis IA"
+    "aiAnalysis": "Análisis IA",
+    "overview": "Resumen"
   },
   "login": {
     "title": "Iniciar sesión",
@@ -188,8 +189,11 @@
       "points": "Puntos",
       "dashboard": "Panel",
       "reports": "Informes",
-      "syslog": "Registro del sistema"
-    }
+      "syslog": "Registro del sistema",
+      "overview": "Resumen"
+    },
+    "overview": "Resumen",
+    "defaultLocation": "Ubicación por defecto"
   },
   "chargepointList": {
     "noChargePoints": "No hay puntos de carga disponibles",
@@ -1014,7 +1018,8 @@
       "paymentLog": "Registro de pagos",
       "paymentRetries": "Reintentos de pago",
       "profile": "Perfil y apariencia",
-      "aiAnalysis": "Análisis IA"
+      "aiAnalysis": "Análisis IA",
+      "overview": "Resumen"
     }
   },
   "actions": {
@@ -1235,5 +1240,39 @@
         "unreachable": "el servidor no respondió."
       }
     }
+  },
+  "overview": {
+    "location": "Ubicación",
+    "allLocations": "Todas las ubicaciones",
+    "period": "Periodo",
+    "periods": {
+      "today": "Hoy",
+      "week": "7 días",
+      "month": "30 días"
+    },
+    "updated": "Actualizado",
+    "updateFailed": "Error al actualizar, reintentando",
+    "refresh": "Actualizar",
+    "activeSessions": "Sesiones activas",
+    "connectorsAvailable": "{{available}} de {{total}} conectores libres",
+    "stationsOnline": "Estaciones en línea",
+    "offline": "{{count}} sin conexión",
+    "allOnline": "Todas en línea",
+    "currentLoad": "Carga actual",
+    "peak12h": "Pico 12 h: {{value}} kW",
+    "transactions": "Transacciones",
+    "finished": {
+      "today": "Finalizadas hoy",
+      "week": "Finalizadas en 7 días",
+      "month": "Finalizadas en 30 días"
+    },
+    "energy": "Energía entregada",
+    "perSession": "{{value}} kWh por sesión",
+    "errors": "Errores",
+    "problemsNow": "{{count}} problemas ahora",
+    "noProblems": "Sin problemas ahora",
+    "load12h": "Carga, últimas 12 horas",
+    "noLoad": "Sin carga en las últimas 12 horas",
+    "loadFailed": "No se pudo cargar el resumen. Se reintentará automáticamente."
   }
 }

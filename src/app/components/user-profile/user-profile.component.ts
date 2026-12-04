@@ -1,4 +1,6 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
@@ -14,6 +16,8 @@ import { LocalStorageService } from '../../service/local-storage.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AsyncPipe } from '@angular/common';
 import { AppLanguage, LanguageService } from '../../service/language.service';
+import { MailSubscriptionService } from '../../service/mail-subscription.service';
+import { ReportLocation } from '../../models/mail-subscription';
 
 @Component({
   selector: 'app-user-profile',
@@ -43,6 +47,8 @@ export class UserProfileComponent {
   private readonly themeService = inject(ThemeService);
   private readonly localStorageService = inject(LocalStorageService);
   private readonly languageService = inject(LanguageService);
+  private readonly mailService = inject(MailSubscriptionService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly currentLanguage$ = this.languageService.current$;
   readonly supportedLanguages = this.languageService.supported;
@@ -54,6 +60,7 @@ export class UserProfileComponent {
   ];
 
   startPageOptions = [
+    { value: '/overview', label: 'userProfile.startPages.overview', icon: 'space_dashboard', roles: ['operator', 'admin'] },
     { value: '/points', label: 'userProfile.startPages.points', icon: 'ev_station', roles: ['user', 'operator', 'admin'] },
     { value: '/dashboard', label: 'userProfile.startPages.dashboard', icon: 'dashboard', roles: ['operator', 'admin'] },
     { value: '/reports', label: 'userProfile.startPages.reports', icon: 'assessment', roles: ['operator', 'admin'] },
@@ -64,13 +71,26 @@ export class UserProfileComponent {
   alwaysLoadAllChargers: boolean = this.localStorageService.getAlwaysLoadAllChargers();
   currentStartPage: string = this.localStorageService.getStartPage() || this.getDefaultStartPage();
 
+  /** The overview and its location setting exist for admins and operators only. */
+  readonly isPowerUser = this.accountService.isAdmin || this.accountService.isOperator;
+  readonly locations = signal<ReportLocation[]>([]);
+  readonly defaultLocation = signal(this.localStorageService.getDefaultLocation());
+
+  constructor() {
+    if (this.isPowerUser) {
+      this.mailService.locations()
+        .pipe(catchError(() => of([] as ReportLocation[])), takeUntilDestroyed(this.destroyRef))
+        .subscribe(locations => this.locations.set(locations ?? []));
+    }
+  }
+
   get availableStartPageOptions() {
     const userRole = this.accountService.userValue?.role || 'user';
     return this.startPageOptions.filter(option => option.roles.includes(userRole));
   }
 
   private getDefaultStartPage(): string {
-    return (this.accountService.isAdmin || this.accountService.isOperator) ? '/dashboard' : '/points';
+    return (this.accountService.isAdmin || this.accountService.isOperator) ? '/overview' : '/points';
   }
 
   onThemeChange(mode: ThemeMode): void {
@@ -86,6 +106,11 @@ export class UserProfileComponent {
   onStartPageChange(value: string): void {
     this.currentStartPage = value;
     this.localStorageService.setStartPage(value);
+  }
+
+  onDefaultLocationChange(value: string): void {
+    this.defaultLocation.set(value);
+    this.localStorageService.setDefaultLocation(value);
   }
 
   onLanguageChange(lang: AppLanguage): void {

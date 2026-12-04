@@ -11,6 +11,7 @@ import {StationStatus} from "../models/station-status";
 import {ExportData} from "../models/export-data";
 import {PowerGroupBy, PowerStats} from "../models/power-stats";
 import {SiteConcurrency} from "../models/site-concurrency";
+import {Dashboard} from "../models/dashboard";
 
 @Injectable({
   providedIn: 'root'
@@ -152,6 +153,23 @@ export class StatsService {
       .pipe(
         catchError(this.errorHandler.bind(this))
       );
+  }
+
+  /**
+   * The operator overview. Unlike the other reports it does not raise the
+   * global error snackbar: the overview polls, and a backend hiccup would
+   * otherwise stack a notification every refresh. The caller shows the error.
+   */
+  getDashboard(from: Date, to: Date, locationId?: string): Observable<Dashboard> {
+    let params = new HttpParams()
+      .set('from', this.formatDateRFC3339(from))
+      .set('to', this.formatDateRFC3339(to));
+
+    if (locationId) {
+      params = params.set('location_id', locationId);
+    }
+
+    return this.http.get<Dashboard>(environment.apiUrl + environment.report + environment.dashboardReport, { params });
   }
 
   getStatusReport(chargePointId?: string): Observable<StationStatus[]> {

@@ -1,0 +1,34 @@
+/* Global stylesheet (ViewEncapsulation.None): everything is scoped by the tag. */
+app-load-chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ngx-charts writes fill/stroke attributes from a colour helper that cannot
+   read design tokens; CSS beats the attribute. */
+app-load-chart .area {
+  fill: var(--color-chart-series);
+  fill-opacity: 0.35;
+  /* ngx-charts dims every area to 0.6, which leaves the dark theme's series
+     barely above the surface. */
+  opacity: 1;
+}
+
+app-load-chart .line {
+  stroke: var(--color-chart-series);
+  stroke-width: 1.5;
+}
+
+app-load-chart .tooltip-bar,
+app-load-chart .circle {
+  fill: var(--color-chart-series);
+}
+
+/* Rendered in ngx-charts' tooltip overlay, outside the component. */
+.load-chart-tooltip {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: baseline;
+  font-size: var(--text-sm);
+}

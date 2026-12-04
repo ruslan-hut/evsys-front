@@ -516,6 +516,7 @@ interface, not an accessibility afterthought.
 | `/` | Focus the current page's filter input |
 | `g` `p` | Charge points |
 | `g` `t` | Transactions |
+| `g` `o` | Overview |
 | `g` `d` | Dashboard |
 | `g` `u` | Users |
 | `g` `l` | System log |

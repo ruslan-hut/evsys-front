@@ -66,7 +66,8 @@
     "back": "Back",
     "profile": "Profile: {{name}}",
     "webhooks": "Webhooks",
-    "aiAnalysis": "AI analysis"
+    "aiAnalysis": "AI analysis",
+    "overview": "Overview"
   },
   "login": {
     "title": "Sign In",
@@ -188,8 +189,11 @@
       "points": "Points",
       "dashboard": "Dashboard",
       "reports": "Reports",
-      "syslog": "Syslog"
-    }
+      "syslog": "Syslog",
+      "overview": "Overview"
+    },
+    "overview": "Overview",
+    "defaultLocation": "Default location"
   },
   "chargepointList": {
     "noChargePoints": "No charge points available",
@@ -1014,7 +1018,8 @@
       "paymentLog": "Payment log",
       "paymentRetries": "Payment retries",
       "profile": "Profile and appearance",
-      "aiAnalysis": "AI analysis"
+      "aiAnalysis": "AI analysis",
+      "overview": "Overview"
     }
   },
   "actions": {
@@ -1235,5 +1240,39 @@
         "unreachable": "the server did not answer."
       }
     }
+  },
+  "overview": {
+    "location": "Location",
+    "allLocations": "All locations",
+    "period": "Period",
+    "periods": {
+      "today": "Today",
+      "week": "7 days",
+      "month": "30 days"
+    },
+    "updated": "Updated",
+    "updateFailed": "Update failed, retrying",
+    "refresh": "Refresh",
+    "activeSessions": "Active sessions",
+    "connectorsAvailable": "{{available}} of {{total}} connectors free",
+    "stationsOnline": "Stations online",
+    "offline": "{{count}} offline",
+    "allOnline": "All online",
+    "currentLoad": "Current load",
+    "peak12h": "Peak 12 h: {{value}} kW",
+    "transactions": "Transactions",
+    "finished": {
+      "today": "Finished today",
+      "week": "Finished in 7 days",
+      "month": "Finished in 30 days"
+    },
+    "energy": "Energy delivered",
+    "perSession": "{{value}} kWh per session",
+    "errors": "Errors",
+    "problemsNow": "{{count}} problems now",
+    "noProblems": "No problems now",
+    "load12h": "Load, last 12 hours",
+    "noLoad": "No charging in the last 12 hours",
+    "loadFailed": "Could not load the overview. It will retry automatically."
   }
 }
