@@ -1259,7 +1259,6 @@
     "offline": "{{count}} sin conexión",
     "allOnline": "Todas en línea",
     "currentLoad": "Carga actual",
-    "peak12h": "Pico 12 h: {{value}} kW",
     "transactions": "Transacciones",
     "finished": {
       "today": "Finalizadas hoy",
@@ -1271,8 +1270,19 @@
     "errors": "Errores",
     "problemsNow": "{{count}} problemas ahora",
     "noProblems": "Sin problemas ahora",
-    "load12h": "Carga, últimas 12 horas",
-    "noLoad": "Sin carga en las últimas 12 horas",
-    "loadFailed": "No se pudo cargar el resumen. Se reintentará automáticamente."
+    "loadFailed": "No se pudo cargar el resumen. Se reintentará automáticamente.",
+    "live": "En vivo",
+    "liveHint": "Se actualiza cada {{seconds}} s",
+    "peakPeriod": "Pico del periodo: {{value}} kW",
+    "loadTitle": {
+      "today": "Carga hoy",
+      "week": "Carga, últimos 7 días",
+      "month": "Carga, últimos 30 días"
+    },
+    "noLoad": {
+      "today": "Sin carga hoy",
+      "week": "Sin carga en los últimos 7 días",
+      "month": "Sin carga en los últimos 30 días"
+    }
   }
 }

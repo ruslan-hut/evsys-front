@@ -32,3 +32,7 @@ app-load-chart .circle {
   align-items: baseline;
   font-size: var(--text-sm);
 }
+
+.load-chart-tooltip-peak {
+  opacity: 0.75;
+}

@@ -23,6 +23,11 @@
         <mat-icon class="overview-updated-icon overview-updated-icon--error">cloud_off</mat-icon>
         {{ 'overview.updateFailed' | translate }}
       } @else if (data()) {
+        @if (live()) {
+          <span class="overview-live" [matTooltip]="'overview.liveHint' | translate: { seconds: refreshSeconds }">
+            <span class="overview-live-dot" aria-hidden="true"></span>{{ 'overview.live' | translate }}
+          </span>
+        }
         {{ 'overview.updated' | translate }} <span class="timestamp">{{ generatedAt() | date:'HH:mm:ss' }}</span>
       }
     </span>
@@ -68,7 +73,7 @@
           {{ d.power_w / 1000 | number:'1.1-1' }}<span class="overview-tile-unit">kW</span>
         </div>
         <div class="overview-tile-caption">
-          {{ 'overview.peak12h' | translate: { value: (peakKw() | number:'1.1-1') } }}
+          {{ 'overview.peakPeriod' | translate: { value: (peakKw() | number:'1.1-1') } }}
         </div>
       </mat-card>
 
@@ -103,17 +108,18 @@
 
     <mat-card class="overview-chart-card">
       <div class="overview-chart-header">
-        <span class="overview-chart-title">{{ 'overview.load12h' | translate }}</span>
+        <span class="overview-chart-title">{{ 'overview.loadTitle.' + period() | translate }}</span>
         <span class="overview-chart-scope">
           {{ locationId() ? locationName(locationId()) : ('overview.allLocations' | translate) }}
         </span>
       </div>
       @if (d.load.length) {
         <div class="overview-chart">
-          <app-load-chart [points]="d.load" [until]="generatedAt()" />
+          <app-load-chart [points]="d.load" [from]="loadFrom()" [until]="generatedAt()"
+                          [bucketMinutes]="d.load_bucket_minutes" />
         </div>
       } @else {
-        <div class="no-data">{{ 'overview.noLoad' | translate }}</div>
+        <div class="no-data">{{ 'overview.noLoad.' + period() | translate }}</div>
       }
     </mat-card>
   } @else if (failed()) {

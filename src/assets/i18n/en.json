@@ -1259,7 +1259,6 @@
     "offline": "{{count}} offline",
     "allOnline": "All online",
     "currentLoad": "Current load",
-    "peak12h": "Peak 12 h: {{value}} kW",
     "transactions": "Transactions",
     "finished": {
       "today": "Finished today",
@@ -1271,8 +1270,19 @@
     "errors": "Errors",
     "problemsNow": "{{count}} problems now",
     "noProblems": "No problems now",
-    "load12h": "Load, last 12 hours",
-    "noLoad": "No charging in the last 12 hours",
-    "loadFailed": "Could not load the overview. It will retry automatically."
+    "loadFailed": "Could not load the overview. It will retry automatically.",
+    "live": "Live",
+    "liveHint": "Refreshes every {{seconds}} s",
+    "peakPeriod": "Peak in period: {{value}} kW",
+    "loadTitle": {
+      "today": "Load today",
+      "week": "Load, last 7 days",
+      "month": "Load, last 30 days"
+    },
+    "noLoad": {
+      "today": "No charging today",
+      "week": "No charging in the last 7 days",
+      "month": "No charging in the last 30 days"
+    }
   }
 }

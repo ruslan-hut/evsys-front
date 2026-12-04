@@ -26,8 +26,13 @@ export interface Dashboard {
   /** Offline enabled charge points plus faulted connectors, now. */
   problems: number;
 
-  /** Site load over the last 12 hours in 5 minute buckets; idle buckets are absent. */
+  /**
+   * Site load from load_from in buckets of load_bucket_minutes; idle buckets
+   * are absent. Without bucket_minutes in the request: the last 12 hours.
+   */
   load: LoadPoint[];
+  load_from: string;
+  load_bucket_minutes: number;
 }
 
 export interface LoadPoint {

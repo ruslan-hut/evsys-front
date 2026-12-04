@@ -160,10 +160,11 @@ export class StatsService {
    * global error snackbar: the overview polls, and a backend hiccup would
    * otherwise stack a notification every refresh. The caller shows the error.
    */
-  getDashboard(from: Date, to: Date, locationId?: string): Observable<Dashboard> {
+  getDashboard(from: Date, to: Date, locationId: string, bucketMinutes: number): Observable<Dashboard> {
     let params = new HttpParams()
       .set('from', this.formatDateRFC3339(from))
-      .set('to', this.formatDateRFC3339(to));
+      .set('to', this.formatDateRFC3339(to))
+      .set('bucket_minutes', bucketMinutes);
 
     if (locationId) {
       params = params.set('location_id', locationId);

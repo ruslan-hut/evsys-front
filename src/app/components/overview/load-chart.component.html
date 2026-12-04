@@ -4,15 +4,18 @@
   [xAxis]="true"
   [yAxis]="true"
   [showGridLines]="true"
-  [roundDomains]="true"
-  [xAxisTickFormatting]="formatTime"
+  [xAxisTicks]="xTicks()"
+  [xAxisTickFormatting]="formatTick"
   [yAxisTickFormatting]="formatKw"
   [animations]="false">
   <ng-template #seriesTooltipTemplate let-model="model">
     @if (model.length) {
       <div class="load-chart-tooltip">
-        <span class="timestamp">{{ formatTime(model[0].name) }}</span>
+        <span class="timestamp">{{ formatTooltip(model[0].name) }}</span>
         <span class="numeric">{{ model[0].value | number:'1.1-1' }} kW</span>
+        @if (bucketMinutes() > 1) {
+          <span class="load-chart-tooltip-peak numeric">max {{ model[0].extra.peak | number:'1.1-1' }} kW</span>
+        }
       </div>
     }
   </ng-template>

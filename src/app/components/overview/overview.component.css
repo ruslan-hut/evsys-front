@@ -22,6 +22,30 @@
   color: var(--color-text-muted);
 }
 
+.overview-live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-right: var(--spacing-sm);
+  color: var(--color-online);
+  font-weight: var(--weight-medium);
+}
+
+/* The page is polling: a session-like pulse says the numbers are live.
+   Reduced motion is handled globally and leaves a still dot. */
+.overview-live-dot {
+  width: var(--spacing-sm);
+  height: var(--spacing-sm);
+  border-radius: var(--radius-circle);
+  background-color: var(--color-online);
+  animation: overview-live-pulse 2s var(--ease-standard) infinite;
+}
+
+@keyframes overview-live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
 .overview-updated-icon {
   width: var(--icon-xs);
   height: var(--icon-xs);

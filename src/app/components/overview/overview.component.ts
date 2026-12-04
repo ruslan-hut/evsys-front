@@ -23,7 +23,19 @@ import { LoadChartComponent } from './load-chart.component';
 export type OverviewPeriod = 'today' | 'week' | 'month';
 
 const ALL_LOCATIONS = '';
-const REFRESH_MS = 30_000;
+
+interface PeriodSettings {
+  /** Bucket of the load chart; keeps each period to a few hundred points. */
+  bucketMinutes: number;
+  /** Auto-refresh interval; null for a period read as history. */
+  refreshMs: number | null;
+}
+
+export const PERIOD_SETTINGS: Record<OverviewPeriod, PeriodSettings> = {
+  today: { bucketMinutes: 5, refreshMs: 15_000 },
+  week: { bucketMinutes: 60, refreshMs: null },
+  month: { bucketMinutes: 240, refreshMs: null }
+};
 
 /** Start of the period the totals cover, in local time. */
 export function periodStart(period: OverviewPeriod, now: Date): Date {
@@ -39,7 +51,8 @@ export function periodStart(period: OverviewPeriod, now: Date): Date {
 
 /**
  * The operator's landing page: live state of one location or the whole
- * network, period totals and the load of the last 12 hours. Refreshes itself.
+ * network, with totals and load over the chosen period. Today refreshes
+ * itself; the longer periods are history and load once.
  */
 @Component({
   selector: 'app-overview',
@@ -82,6 +95,15 @@ export class OverviewComponent {
     return d ? new Date(d.generated_at) : new Date();
   });
 
+  /** Today is live; the indicator says so while the polling keeps succeeding. */
+  readonly live = computed(() => PERIOD_SETTINGS[this.period()].refreshMs !== null);
+  readonly refreshSeconds = PERIOD_SETTINGS.today.refreshMs! / 1000;
+
+  readonly loadFrom = computed(() => {
+    const d = this.data();
+    return d ? new Date(d.load_from) : new Date();
+  });
+
   readonly peakKw = computed(() =>
     Math.max(0, ...(this.data()?.load ?? []).map(p => p.max_power_w)) / 1000);
 
@@ -96,15 +118,18 @@ export class OverviewComponent {
     const query = computed(() => ({ location: this.locationId(), period: this.period(), refresh: this.refresh() }));
     toObservable(query).pipe(
       tap(() => this.loading.set(true)),
-      switchMap(q => timer(0, REFRESH_MS).pipe(
-        switchMap(() => {
-          const now = new Date();
-          return this.statsService.getDashboard(periodStart(q.period, now), now, q.location).pipe(
-            map(d => ({ ok: true as const, d })),
-            catchError(() => of({ ok: false as const }))
-          );
-        })
-      )),
+      switchMap(q => {
+        const { bucketMinutes, refreshMs } = PERIOD_SETTINGS[q.period];
+        return (refreshMs ? timer(0, refreshMs) : timer(0)).pipe(
+          switchMap(() => {
+            const now = new Date();
+            return this.statsService.getDashboard(periodStart(q.period, now), now, q.location, bucketMinutes).pipe(
+              map(d => ({ ok: true as const, d })),
+              catchError(() => of({ ok: false as const }))
+            );
+          })
+        );
+      }),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(result => {
       this.loading.set(false);

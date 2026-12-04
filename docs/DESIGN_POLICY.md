@@ -439,7 +439,9 @@ horizontally with snap points when there are more connectors than fit.
   so nothing resizes when data lands.
 - **Charging is the only animated state in the app.** A session is genuinely in
   progress, so the bar shows energy moving. Every other state is still. Don't
-  add a second animated state without a comparably good reason.
+  add a second animated state without a comparably good reason. The one other
+  is the live dot on the overview: the page is polling, and the pulse is what
+  tells the operator the numbers on screen are current.
 - Use standard `scrollbar-width` / `scrollbar-color` rather than `::-webkit-`
   rules — they follow the theme through `color-scheme`.
 
