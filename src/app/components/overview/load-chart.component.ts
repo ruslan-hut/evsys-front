@@ -1,10 +1,14 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, ViewEncapsulation, computed, inject, input, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { Color, NgxChartsModule, ScaleType } from '@swimlane/ngx-charts';
 import { LoadPoint } from '../../models/dashboard';
 import { LanguageService } from '../../service/language.service';
 
 const MINUTE_MS = 60 * 1000;
+
+/** Room one x-axis label needs; any less and ngx-charts tilts them all. */
+const TICK_SPACING_PX = 64;
+const MAX_TICKS = 10;
 
 interface ChartPoint {
   name: Date;
@@ -39,6 +43,20 @@ export class LoadChartComponent {
   readonly until = input.required<Date>();
   readonly bucketMinutes = input.required<number>();
 
+  private readonly width = signal(0);
+
+  constructor() {
+    const host = inject(ElementRef<HTMLElement>).nativeElement;
+    const observer = new ResizeObserver(([entry]) => this.width.set(entry.contentRect.width));
+    observer.observe(host);
+    inject(DestroyRef).onDestroy(() => observer.disconnect());
+  }
+
+  private readonly maxTicks = computed(() => {
+    const w = this.width();
+    return w ? Math.max(2, Math.min(MAX_TICKS, Math.floor(w / TICK_SPACING_PX))) : MAX_TICKS;
+  });
+
   // Painted over by CSS from the design tokens; this only satisfies the input.
   readonly scheme: Color = { name: 'load', selectable: false, group: ScaleType.Ordinal, domain: ['currentColor'] };
 
@@ -66,8 +84,8 @@ export class LoadChartComponent {
   private readonly withinDay = computed(() => this.bucketMinutes() < 60);
 
   /**
-   * At most about ten ticks on whole local hours (within a day) or local
-   * midnights (across days). Left to the library they land every 12 hours
+   * As many ticks as the width fits, at most ten, on whole local hours
+   * (within a day) or local midnights (across days). Left to the library they land every 12 hours
    * across days and print each date twice.
    */
   readonly xTicks = computed<Date[]>(() => {
@@ -81,7 +99,7 @@ export class LoadChartComponent {
         start.setHours(start.getHours() + 1);
       }
       const hours = (until.getTime() - start.getTime()) / (60 * MINUTE_MS);
-      const step = Math.max(1, Math.ceil(hours / 10));
+      const step = Math.max(1, Math.ceil(hours / this.maxTicks()));
       for (const d = new Date(start); d <= until; d.setHours(d.getHours() + step)) {
         ticks.push(new Date(d));
       }
@@ -92,7 +110,7 @@ export class LoadChartComponent {
       start.setDate(start.getDate() + 1);
     }
     const days = (until.getTime() - start.getTime()) / (24 * 60 * MINUTE_MS);
-    const step = Math.max(1, Math.ceil(days / 10));
+    const step = Math.max(1, Math.ceil(days / this.maxTicks()));
     for (const d = new Date(start); d <= until; d.setDate(d.getDate() + step)) {
       ticks.push(new Date(d));
     }

@@ -85,6 +85,8 @@ export class OverviewComponent {
   readonly period = signal<OverviewPeriod>('today');
 
   readonly data = signal<Dashboard | null>(null);
+  /** Period the shown data covers; lags period() while the next one loads. */
+  readonly dataPeriod = signal<OverviewPeriod>('today');
   readonly loading = signal(true);
   readonly failed = signal(false);
 
@@ -124,7 +126,7 @@ export class OverviewComponent {
           switchMap(() => {
             const now = new Date();
             return this.statsService.getDashboard(periodStart(q.period, now), now, q.location, bucketMinutes).pipe(
-              map(d => ({ ok: true as const, d })),
+              map(d => ({ ok: true as const, d, period: q.period })),
               catchError(() => of({ ok: false as const }))
             );
           })
@@ -136,6 +138,7 @@ export class OverviewComponent {
       this.failed.set(!result.ok);
       if (result.ok) {
         this.data.set(result.d);
+        this.dataPeriod.set(result.period);
       }
     });
   }

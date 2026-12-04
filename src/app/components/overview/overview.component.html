@@ -10,7 +10,7 @@
       </mat-select>
     </mat-form-field>
 
-    <mat-button-toggle-group class="overview-period"
+    <mat-button-toggle-group class="overview-period" [hideSingleSelectionIndicator]="true"
                              [value]="period()" (change)="selectPeriod($event.value)"
                              [attr.aria-label]="'overview.period' | translate">
       @for (p of periods; track p) {
@@ -20,15 +20,17 @@
 
     <span class="overview-updated">
       @if (failed()) {
-        <mat-icon class="overview-updated-icon overview-updated-icon--error">cloud_off</mat-icon>
-        {{ 'overview.updateFailed' | translate }}
+        <mat-icon class="overview-updated-icon overview-updated-icon--error" aria-hidden="true"
+                  [matTooltip]="'overview.updateFailed' | translate">cloud_off</mat-icon>
+        <span class="overview-compact-hide">{{ 'overview.updateFailed' | translate }}</span>
       } @else if (data()) {
         @if (live()) {
           <span class="overview-live" [matTooltip]="'overview.liveHint' | translate: { seconds: refreshSeconds }">
-            <span class="overview-live-dot" aria-hidden="true"></span>{{ 'overview.live' | translate }}
+            <span class="overview-live-dot" aria-hidden="true"></span><span class="overview-compact-hide">{{ 'overview.live' | translate }}</span>
           </span>
         }
-        {{ 'overview.updated' | translate }} <span class="timestamp">{{ generatedAt() | date:'HH:mm:ss' }}</span>
+        <span class="overview-compact-hide">{{ 'overview.updated' | translate }}</span>
+        <span class="timestamp">{{ generatedAt() | date:'HH:mm:ss' }}</span>
       }
     </span>
     <button mat-icon-button (click)="reload()" [disabled]="loading()"
@@ -80,7 +82,7 @@
       <mat-card class="overview-tile">
         <div class="overview-tile-label"><mat-icon>receipt_long</mat-icon>{{ 'overview.transactions' | translate }}</div>
         <div class="overview-tile-value numeric">{{ d.transactions }}</div>
-        <div class="overview-tile-caption">{{ 'overview.finished.' + period() | translate }}</div>
+        <div class="overview-tile-caption">{{ 'overview.finished.' + dataPeriod() | translate }}</div>
       </mat-card>
 
       <mat-card class="overview-tile">
@@ -108,7 +110,7 @@
 
     <mat-card class="overview-chart-card">
       <div class="overview-chart-header">
-        <span class="overview-chart-title">{{ 'overview.loadTitle.' + period() | translate }}</span>
+        <span class="overview-chart-title">{{ 'overview.loadTitle.' + dataPeriod() | translate }}</span>
         <span class="overview-chart-scope">
           {{ locationId() ? locationName(locationId()) : ('overview.allLocations' | translate) }}
         </span>
@@ -119,7 +121,7 @@
                           [bucketMinutes]="d.load_bucket_minutes" />
         </div>
       } @else {
-        <div class="no-data">{{ 'overview.noLoad.' + period() | translate }}</div>
+        <div class="no-data">{{ 'overview.noLoad.' + dataPeriod() | translate }}</div>
       }
     </mat-card>
   } @else if (failed()) {

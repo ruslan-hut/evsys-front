@@ -160,8 +160,29 @@
     flex: 1 1 100%;
   }
 
+  /* Period, status and refresh share one row: the status keeps only the
+     dot and the time. The words stay for screen readers. */
+  .overview-toolbar {
+    gap: var(--spacing-sm);
+  }
+
   .overview-updated {
-    margin-left: 0;
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    white-space: nowrap;
+  }
+
+  .overview-live {
+    margin-right: 0;
+  }
+
+  .overview-compact-hide {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .overview-tiles {
