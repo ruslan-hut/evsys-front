@@ -1377,5 +1377,38 @@
       "uptime": "Disponibilidad",
       "lastEvent": "Último evento"
     }
+  },
+  "station": {
+    "tabsLabel": "Secciones de la estación",
+    "details": "Datos",
+    "openMap": "Abrir en el mapa",
+    "sessionCount": "{{count}} sesiones",
+    "charging": "Cargando",
+    "finished": "Finalizada",
+    "paymentError": "Error de pago",
+    "tabs": {
+      "summary": "Resumen",
+      "connectors": "Conectores",
+      "config": "Configuración OCPP",
+      "profiles": "Perfiles",
+      "sessions": "Sesiones",
+      "log": "Registro"
+    },
+    "columns": {
+      "id": "ID",
+      "started": "Inicio",
+      "connector": "Conector",
+      "user": "Usuario",
+      "duration": "Duración",
+      "energy": "Energía",
+      "price": "Importe",
+      "state": "Estado",
+      "time": "Hora",
+      "feature": "Mensaje",
+      "text": "Detalles"
+    }
+  },
+  "stations": {
+    "unassigned": "Sin ubicación"
   }
 }

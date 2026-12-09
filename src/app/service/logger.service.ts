@@ -122,6 +122,11 @@ export class LoggerService implements OnDestroy {
     }
   }
 
+  /** readSysLog fetches OCPP log messages without touching the live list this service keeps. */
+  readSysLog(logFilter: LogFilter): Observable<Message[]> {
+    return this.loadFromApi(logFilter);
+  }
+
   private loadFromApi(logFilter: LogFilter = {}): Observable<Message[]> {
     const url = environment.apiUrl + environment.readSysLog;
     let params = new HttpParams();

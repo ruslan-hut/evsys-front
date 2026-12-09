@@ -1,0 +1,40 @@
+<a class="back" routerLink="/stations">
+  <gk-icon name="arrow_back" [size]="16" />
+  {{ 'nav.stations' | translate }}
+</a>
+
+<gk-page-header [title]="title()" [subtitle]="subtitle()">
+  @if (station.chargePoint(); as cp) {
+    <gk-badge gkPageMeta [status]="cp.is_online ? 'ok' : 'offline'" [dot]="true">
+      {{ (cp.is_online ? 'availability.online' : 'availability.offline') | translate }}
+    </gk-badge>
+  }
+</gk-page-header>
+
+<nav mat-tab-nav-bar mat-stretch-tabs="false" mat-align-tabs="start" [tabPanel]="panel" class="tabs" [attr.aria-label]="'station.tabsLabel' | translate">
+  @for (tab of tabs; track tab.path) {
+    <a
+      mat-tab-link
+      [routerLink]="tab.path ? tab.path : './'"
+      routerLinkActive
+      #rla="routerLinkActive"
+      [routerLinkActiveOptions]="{ exact: true }"
+      [active]="rla.isActive"
+      queryParamsHandling="preserve"
+    >
+      {{ tab.labelKey | translate }}
+    </a>
+  }
+</nav>
+
+<div class="progress">
+  @if (station.loading() && !station.chargePoint()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>
+
+<mat-tab-nav-panel #panel>
+  @if (station.chargePoint()) {
+    <router-outlet />
+  }
+</mat-tab-nav-panel>

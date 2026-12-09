@@ -15,9 +15,40 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
+import { AccountService } from '../../service/account.service';
+import { LocationScope } from '../../shell/location-scope';
+import { PageHeader } from '../../kit/page-header';
 
 export type StatusFilter = 'all' | 'online' | 'charging' | 'offline';
 export type SortKey = 'status' | 'title' | 'updated';
+
+/** StationGroup is one location's charge points; id '' holds the unassigned ones. */
+export interface StationGroup {
+  id: string;
+  name: string;
+  items: Chargepoint[];
+}
+
+/**
+ * groupByLocation splits charge points by location_id, named locations in
+ * name order and the unassigned ones last; each group keeps the given order.
+ */
+export function groupByLocation(items: readonly Chargepoint[], nameOf: (id: string) => string): StationGroup[] {
+  const groups = new Map<string, StationGroup>();
+  for (const chp of items) {
+    const id = chp.location_id ?? '';
+    let g = groups.get(id);
+    if (!g) {
+      g = { id, name: id ? nameOf(id) : '', items: [] };
+      groups.set(id, g);
+    }
+    g.items.push(chp);
+  }
+  return [...groups.values()].sort((a, b) => {
+    if (!a.id !== !b.id) return a.id ? -1 : 1;
+    return a.name.localeCompare(b.name);
+  });
+}
 
 @Component({
   selector: 'app-chargepoint-list',
@@ -32,7 +63,8 @@ export type SortKey = 'status' | 'title' | 'updated';
     MatSelectModule,
     MatButtonToggleModule,
     FormsModule,
-    TranslatePipe
+    TranslatePipe,
+    PageHeader
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -41,6 +73,11 @@ export class ChargepointListComponent implements OnInit, OnDestroy {
   private readonly localStorageService = inject(LocalStorageService);
   private readonly router = inject(Router);
   private readonly shortcuts = inject(ShortcutService);
+  private readonly account = inject(AccountService);
+  protected readonly scope = inject(LocationScope);
+
+  /** Staff see every charge point, filtered by the location switcher. */
+  readonly staff = this.account.isAdmin || this.account.isOperator;
 
   private destroy$ = new Subject<void>();
 
@@ -61,7 +98,13 @@ export class ChargepointListComponent implements OnInit, OnDestroy {
     const q = this.query().trim().toLowerCase();
     const status = this.statusFilter();
 
+    const location = this.scope.id();
+    const ids = this.scope.chargePointIds();
+
     const matches = this.chargePoints().filter(chp => {
+      if (ids && !ids.has(chp.charge_point_id ?? '') && chp.location_id !== location) {
+        return false;
+      }
       if (status !== 'all' && this.operationalState(chp) !== status) {
         return false;
       }
@@ -75,13 +118,29 @@ export class ChargepointListComponent implements OnInit, OnDestroy {
     return this.sort(matches, this.sortKey());
   });
 
-  readonly totalCount = computed(() => this.chargePoints().length);
+  /** One group per location when the whole network is shown to staff. */
+  readonly groups = computed<StationGroup[]>(() => {
+    const items = this.visibleChargePoints();
+    if (!this.staff || this.scope.id()) {
+      return [{ id: this.scope.id(), name: '', items }];
+    }
+    const groups = groupByLocation(items, id => this.scope.nameOf(id));
+    return groups.length > 1 ? groups : [{ id: '', name: '', items }];
+  });
+
+  readonly totalCount = computed(() => {
+    const ids = this.scope.chargePointIds();
+    const location = this.scope.id();
+    return ids
+      ? this.chargePoints().filter(chp => ids.has(chp.charge_point_id ?? '') || chp.location_id === location).length
+      : this.chargePoints().length;
+  });
   readonly visibleCount = computed(() => this.visibleChargePoints().length);
   readonly isFiltered = computed(() => this.query().trim() !== '' || this.statusFilter() !== 'all');
 
   ngOnInit(): void {
     this.redirectToChargePointScreen();
-    if (this.localStorageService.getAlwaysLoadAllChargers()) {
+    if (this.staff || this.localStorageService.getAlwaysLoadAllChargers()) {
       this.loadFullList();
     } else {
       this.loadRecentChargePoints();

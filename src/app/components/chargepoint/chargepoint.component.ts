@@ -93,24 +93,12 @@ export class ChargepointComponent {
   }
 
   /**
-   * Actions depend on role: an operator gets configure and view, an admin also
-   * gets edit, and a plain user gets none. So this card is sometimes a menu,
-   * sometimes a single click target, and sometimes inert.
+   * Staff open the station page, where configuring and editing live too; a
+   * plain user gets no card action and starts charging from a connector.
    */
   actions(): RowAction[] {
-    const list: RowAction[] = [];
     const privileged = this.accountService.isAdmin || this.accountService.isOperator;
-
-    if (privileged) {
-      list.push({ labelKey: 'actions.configure', icon: 'settings', run: () => this.configureChargePoint() });
-    }
-    if (this.accountService.isAdmin) {
-      list.push({ labelKey: 'actions.edit', icon: 'edit', run: () => this.editChargePoint() });
-    }
-    if (privileged) {
-      list.push({ labelKey: 'actions.view', icon: 'visibility', run: () => this.infoChargePoint() });
-    }
-    return list;
+    return privileged ? [{ labelKey: 'actions.view', icon: 'visibility', run: () => this.openStation() }] : [];
   }
 
   /** True when clicking the card itself performs its one and only action. */
@@ -133,22 +121,7 @@ export class ChargepointComponent {
     this.onCardClick();
   }
 
-  configureChargePoint() {
-    const chargepointId = this.chargepoint().charge_point_id;
-
-    this.router.navigate(['points-config', { id: chargepointId }]);
+  openStation(): void {
+    this.router.navigate(['/stations', this.chargepoint().charge_point_id]);
   }
-
-  editChargePoint() {
-    const chargepointId = this.chargepoint().charge_point_id;
-
-    this.router.navigate(['points-form', { id: chargepointId }]);
-  }
-
-  infoChargePoint() {
-    const chargepointId = this.chargepoint().charge_point_id;
-
-    this.router.navigate(['points-info', { id: chargepointId }]);
-  }
-
 }

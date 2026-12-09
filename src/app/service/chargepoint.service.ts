@@ -34,7 +34,7 @@ export class ChargepointService implements OnDestroy {
 
   private destroy$ = new Subject<void>();
   private wsSubscription: Subscription | null = null;
-  private isSubscribed = false;
+  private subscribers = 0;
   private isInitialized = false;
 
   constructor() {
@@ -70,11 +70,11 @@ export class ChargepointService implements OnDestroy {
 
   /**
    * Subscribe to charge point updates via WebSocket.
-   * Safe to call multiple times - uses reference counting internally.
+   * Reference counted: every call needs its own unsubscribeFromUpdates, and
+   * the socket subscription ends with the last one.
    */
   subscribeOnUpdates(): void {
-    if (this.isSubscribed) return;
-    this.isSubscribed = true;
+    if (this.subscribers++ > 0) return;
 
     this.wsSubscription = this.websocketService.subscribe({
       command: 'ListenChargePoints'
@@ -89,8 +89,7 @@ export class ChargepointService implements OnDestroy {
    * Unsubscribe from charge point updates.
    */
   unsubscribeFromUpdates(): void {
-    if (!this.isSubscribed) return;
-    this.isSubscribed = false;
+    if (this.subscribers === 0 || --this.subscribers > 0) return;
 
     this.wsSubscription?.unsubscribe();
     this.wsSubscription = null;

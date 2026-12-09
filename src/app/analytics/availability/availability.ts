@@ -243,6 +243,6 @@ export class Availability {
   }
 
   open(row: AvailabilityRow): void {
-    this.router.navigate(['/points-info', { id: row.id }]);
+    this.router.navigate(['/stations', row.id]);
   }
 }

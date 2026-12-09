@@ -117,7 +117,10 @@ export class LocationScope {
 
   private initial(): string {
     const fromUrl = new URLSearchParams(window.location.search).get(QUERY_KEY);
-    if (fromUrl !== null) return fromUrl;
+    if (fromUrl !== null) {
+      localStorage.setItem(STORAGE_KEY, fromUrl);
+      return fromUrl;
+    }
     return localStorage.getItem(STORAGE_KEY) ?? this.storage.getDefaultLocation();
   }
 }

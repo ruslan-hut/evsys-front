@@ -1,3 +1,8 @@
+<gk-page-header
+  [title]="'nav.stations' | translate"
+  [subtitle]="staff ? (scope.id() ? scope.nameOf(scope.id()) : ('shell.allLocations' | translate)) : ''"
+/>
+
 <div class="cp-toolbar">
   <mat-form-field appearance="outline" class="cp-filter-field" subscriptSizing="dynamic">
     <mat-label>{{ 'chargepointList.filterLabel' | translate }}</mat-label>
@@ -63,9 +68,18 @@
     }
   </div>
 } @else {
-  @for (chp of visibleChargePoints(); track trackById($index, chp)) {
-    <app-chargepoint [chargepoint]="chp" />
-  } @empty {
+  @for (group of groups(); track group.id) {
+    @if (group.name || (groups().length > 1 && !group.id)) {
+      <h2 class="cp-group">
+        {{ group.id ? group.name : ('stations.unassigned' | translate) }}
+        <span class="cp-group-count">{{ group.items.length }}</span>
+      </h2>
+    }
+    @for (chp of group.items; track trackById($index, chp)) {
+      <app-chargepoint [chargepoint]="chp" />
+    }
+  }
+  @if (!visibleCount()) {
     <div class="no-data">
       @if (isFiltered()) {
         <p>{{ 'chargepointList.noMatches' | translate }}</p>

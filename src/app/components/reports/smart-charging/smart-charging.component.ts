@@ -213,6 +213,6 @@ export class SmartChargingComponent implements OnInit {
   }
 
   navigateToStation(chargePointId: string): void {
-    this.router.navigate(['/points-info', {id: chargePointId}]);
+    this.router.navigate(['/stations', chargePointId]);
   }
 }

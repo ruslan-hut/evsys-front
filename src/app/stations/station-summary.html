@@ -1,0 +1,77 @@
+<div class="grid">
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">{{ 'station.details' | translate }}</h2>
+    </div>
+    <dl class="facts">
+      <dt>{{ 'chargepointInfo.description' | translate }}</dt>
+      <dd>{{ cp().description || '—' }}</dd>
+      <dt>{{ 'chargepointInfo.address' | translate }}</dt>
+      <dd>
+        {{ cp().address || '—' }}
+        @if (mapUrl()) {
+          <a class="map" [href]="mapUrl()" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'station.openMap' | translate">
+            <gk-icon name="open_in_new" [size]="14" />
+          </a>
+        }
+      </dd>
+      <dt>{{ 'chargepointInfo.accessType' | translate }}</dt>
+      <dd>{{ cp().access_type || '—' }} · {{ 'chargepointInfo.accessLevel' | translate }} {{ cp().access_level }}</dd>
+      <dt>{{ 'chargepointInfo.vendor' | translate }} / {{ 'chargepointInfo.model' | translate }}</dt>
+      <dd>{{ cp().vendor || '—' }} · {{ cp().model || '—' }}</dd>
+      <dt>{{ 'chargepointInfo.serialNumber' | translate }}</dt>
+      <dd class="mono">{{ cp().serial_number || '—' }}</dd>
+      <dt>{{ 'chargepointInfo.firmwareVersion' | translate }}</dt>
+      <dd class="mono">{{ cp().firmware_version || '—' }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">{{ 'chargepointInfo.status' | translate }}</h2>
+    </div>
+    <dl class="facts">
+      <dt>{{ 'chargepointInfo.status' | translate }}</dt>
+      <dd>{{ cp().status || '—' }}</dd>
+      <dt>{{ 'chargepointInfo.errorCode' | translate }}</dt>
+      <dd [class.fault]="cp().error_code && cp().error_code !== 'NoError'">{{ cp().error_code || '—' }}</dd>
+      <dt>{{ 'chargepointInfo.info' | translate }}</dt>
+      <dd>{{ cp().info || '—' }}</dd>
+      <dt>{{ 'chargepointInfo.eventTime' | translate }}</dt>
+      <dd><gk-time [value]="cp().event_time" /></dd>
+      <dt>{{ 'chargepointInfo.statusTime' | translate }}</dt>
+      <dd><gk-time [value]="cp().status_time" /></dd>
+    </dl>
+
+    <ul class="connectors">
+      @for (c of connectors(); track c.connector_id) {
+        <li>
+          <span class="mono">{{ c.connector_id_name || c.connector_id }}</span>
+          <span class="type">{{ c.type }} · {{ c.power | num }} kW</span>
+          <gk-badge [status]="connectorStatus(c.status)" [dot]="true">{{ c.status }}</gk-badge>
+        </li>
+      }
+    </ul>
+  </section>
+</div>
+
+<div class="commands">
+  <button matButton="outlined" type="button" (click)="reset(false)">
+    <gk-icon name="restart_alt" [size]="18" />
+    {{ 'chargepointInfo.softReset' | translate }}
+  </button>
+  <button matButton="outlined" type="button" (click)="reset(true)">
+    <gk-icon name="power_off" [size]="18" />
+    {{ 'chargepointInfo.hardReset' | translate }}
+  </button>
+  @if (account.isAdmin) {
+    <button matButton="outlined" type="button" [disabled]="!cp().is_online" (click)="requestDiagnostics()">
+      <gk-icon name="bug_report" [size]="18" />
+      {{ 'diagnostics.button' | translate }}
+    </button>
+    <button matButton="outlined" type="button" (click)="edit()">
+      <gk-icon name="edit" [size]="18" />
+      {{ 'actions.edit' | translate }}
+    </button>
+  }
+</div>

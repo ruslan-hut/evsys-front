@@ -80,6 +80,19 @@ export const routes: Routes = [
     loadComponent: () => import('./components/chargepoint-list/chargepoint-list.component').then(m => m.ChargepointListComponent),
     data: SCOPED
   },
+  {
+    path: 'stations/:id',
+    loadComponent: () => import('./stations/station').then(m => m.Station),
+    canActivate: [authGuard],
+    children: [
+      { path: '', loadComponent: () => import('./stations/station-summary').then(m => m.StationSummary) },
+      { path: 'connectors', loadComponent: () => import('./stations/station-connectors').then(m => m.StationConnectors) },
+      { path: 'config', loadComponent: () => import('./components/chargepoint-config/chargepoint-config.component').then(m => m.ChargepointConfigComponent) },
+      { path: 'profiles', loadComponent: () => import('./stations/station-profiles').then(m => m.StationProfiles) },
+      { path: 'sessions', loadComponent: () => import('./stations/station-sessions').then(m => m.StationSessions) },
+      { path: 'log', loadComponent: () => import('./stations/station-log').then(m => m.StationLog) },
+    ]
+  },
   { path: 'points', redirectTo: '/stations' },
   {
     path: 'privacy/:lang',
@@ -123,20 +136,13 @@ export const routes: Routes = [
     // This component won't render - guard always redirects
     loadComponent: () => import('./components/chargepoint-list/chargepoint-list.component').then(m => m.ChargepointListComponent)
   },
-  {
-    path: 'points-config',
-    loadComponent: () => import('./components/chargepoint-config/chargepoint-config.component').then(m => m.ChargepointConfigComponent),
-    canActivate: [authGuard]
-  },
+  { path: 'points-config', redirectTo: ({ url }) => `/stations/${url[0]?.parameters['id'] ?? ''}/config` },
   {
     path: 'points-form',
     loadComponent: () => import('./components/chargepoint-form/chargepoint-form.component').then(m => m.ChargepointFormComponent),
     canActivate: [authGuard]
   },
-  {
-    path: 'points-info',
-    loadComponent: () => import('./components/chargepoint-info/chargepoint-info.component').then(m => m.ChargepointInfoComponent)
-  },
+  { path: 'points-info', redirectTo: ({ url }) => `/stations/${url[0]?.parameters['id'] ?? ''}` },
   {
     path: 'promo',
     loadComponent: () => import('./components/promo-list/promo-list.component').then(m => m.PromoListComponent)

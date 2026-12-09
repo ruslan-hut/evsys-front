@@ -433,7 +433,7 @@ export class PowerAnalysisComponent implements OnInit {
 
   navigateToStation(chargePointId: string | undefined): void {
     if (chargePointId) {
-      this.router.navigate(['/points-info', { id: chargePointId }]);
+      this.router.navigate(['/stations', chargePointId]);
     }
   }
 }

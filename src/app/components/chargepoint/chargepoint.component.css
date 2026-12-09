@@ -1,5 +1,5 @@
 mat-card {
-  margin: var(--card-margin);
+  margin: 0 0 var(--space-2);
 }
 
 .chargepoint-card {
@@ -183,10 +183,6 @@ mat-card-title {
 
 /* Responsive adjustments */
 @media (max-width: 599px) {
-  mat-card {
-    margin: var(--spacing-sm);
-  }
-
   mat-card-content {
     padding-left: var(--spacing-md);
     padding-right: var(--spacing-md);
