@@ -1,290 +1,153 @@
-import { AfterContentInit, Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
-import { Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatNoDataRow } from '@angular/material/table';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnDestroy, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
+import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatOption, MatSelect } from '@angular/material/select';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
+
 import { Message } from '../../../models/message';
-import { Chargepoint } from '../../../models/chargepoint';
 import { LoggerService } from '../../../service/logger.service';
 import { ChargepointService } from '../../../service/chargepoint.service';
-import { MatProgressBar } from '@angular/material/progress-bar';
-import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
-import { FormsModule } from '@angular/forms';
-import { MatIconButton, MatButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
-import { MatSelect } from '@angular/material/select';
-import { MatOption } from '@angular/material/core';
-import { MatMenu, MatMenuTrigger, MatMenuItem } from '@angular/material/menu';
-import { MatDateRangeInput, MatStartDate, MatEndDate, MatDatepickerToggle, MatDateRangePicker } from '@angular/material/datepicker';
-import { AsyncPipe } from '@angular/common';
-import { MatCard, MatCardContent } from '@angular/material/card';
-import { DateRange, getCurrentMonth, getLast7Days, getLast30Days, getToday } from '../../../helpers/date-ranges';
+import { getToday } from '../../../helpers/date-ranges';
+import { LocationScope } from '../../../shell/location-scope';
+import { PageHeader } from '../../../kit/page-header';
+import { Badge } from '../../../kit/badge';
+import { Icon } from '../../../kit/icon';
+import { DateRange as DateRangeField, fromISODate, toISODate } from '../../../kit/date-range';
+import { Cell, Table, TableColumn } from '../../../kit/table';
+import { DatePipe } from '../../../kit/pipes';
+import { downloadCsv, isFaultText, logDay, logTime } from '../log-time';
 
+/**
+ * LoggerComponent is the OCPP log: records for a period, narrowed by the
+ * location switcher, a charge point and text, with live records on top.
+ */
 @Component({
   selector: 'app-logger',
   templateUrl: './logger.component.html',
   styleUrls: ['./logger.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    MatProgressBar,
+    FormsModule,
+    MatButton,
     MatFormField,
     MatLabel,
+    MatPrefix,
     MatInput,
-    FormsModule,
-    MatIconButton,
-    MatButton,
-    MatSuffix,
-    MatIcon,
     MatSelect,
     MatOption,
-    MatMenu,
-    MatMenuTrigger,
-    MatMenuItem,
-    MatDateRangeInput,
-    MatStartDate,
-    MatEndDate,
-    MatDatepickerToggle,
-    MatDateRangePicker,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatNoDataRow,
-    MatPaginator,
-    AsyncPipe,
-    MatCard,
-    MatCardContent
-  ]
+    MatProgressBar,
+    TranslatePipe,
+    PageHeader,
+    Badge,
+    Icon,
+    DateRangeField,
+    Table,
+    Cell,
+    DatePipe,
+  ],
 })
-export class LoggerComponent implements OnInit, AfterContentInit, OnDestroy {
-  readonly logger = inject(LoggerService);
-  private readonly chargepointService = inject(ChargepointService);
-  private readonly breakpointObserver = inject(BreakpointObserver);
-  private readonly cdr = inject(ChangeDetectorRef);
+export class LoggerComponent implements OnDestroy {
+  private readonly logger = inject(LoggerService);
+  private readonly chargepoints = inject(ChargepointService);
+  private readonly translate = inject(TranslateService);
+  protected readonly scope = inject(LocationScope);
 
-  private destroy$ = new Subject<void>();
+  readonly from = signal(toISODate(getToday().start));
+  readonly to = signal(toISODate(getToday().end));
+  readonly chargePoint = signal('');
+  readonly query = signal('');
+  readonly loading = signal(true);
 
-  displayedColumn: string[] = ['time', 'feature', 'id', 'text'];
-  filter: string = '';
-  loading = false;
-  dataSource = new MatTableDataSource<Message>();
-  isOnline = false;
+  private readonly messages = signal<Message[]>([]);
+  readonly online = toSignal(this.logger.isOnline$, { initialValue: false });
+  private readonly allChargePoints = toSignal(this.chargepoints.getChargePoints(), { initialValue: [] });
 
-  // Server-side filters: the API returns only the newest records, so a period
-  // outside that window is only reachable by asking the backend for it.
-  startDate: Date | null = null;
-  endDate: Date | null = null;
-  chargePointFilter = '';
-  chargePoints: Chargepoint[] = [];
+  readonly chargePoints = computed(() => {
+    const ids = this.scope.chargePointIds();
+    return this.allChargePoints()
+      .filter(cp => !ids || ids.has(cp.charge_point_id ?? ''))
+      .sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+  });
 
-  readonly predefinedRanges: { label: string, range: DateRange }[] = [
-    { label: 'Today', range: getToday() },
-    { label: 'Last 7 days', range: getLast7Days() },
-    { label: 'Last 30 days', range: getLast30Days() },
-    { label: 'Current month', range: getCurrentMonth() }
-  ];
+  // Live records arrive for the whole network and any day, so the same
+  // narrowing the server applied is applied again here.
+  readonly rows = computed(() => {
+    const ids = this.scope.chargePointIds();
+    const cp = this.chargePoint();
+    const from = this.from();
+    const to = this.to();
+    const q = this.query().trim().toLowerCase();
+    return this.messages().filter(m => {
+      if (ids && !ids.has(m.id)) return false;
+      if (cp && m.id !== cp) return false;
+      const day = logDay(m.time);
+      if ((from && day < from) || (to && day > to)) return false;
+      if (q && ![m.feature, m.id, m.text].some(v => v?.toLowerCase().includes(q))) return false;
+      return true;
+    });
+  });
 
-  // Mobile detection
-  isMobile$ = this.breakpointObserver.observe([Breakpoints.Handset, Breakpoints.TabletPortrait])
-    .pipe(map(result => result.matches));
+  private readonly labels = toSignal(
+    this.translate.stream(['logs.columns.time', 'logs.columns.feature', 'logs.columns.chargePoint', 'logs.columns.text']),
+    { initialValue: {} as Record<string, string> },
+  );
+  readonly columns = computed<TableColumn[]>(() => {
+    const t = (k: string) => this.labels()['logs.columns.' + k] ?? k;
+    return [
+      { key: 'time', label: t('time'), width: '170px' },
+      { key: 'feature', label: t('feature'), width: '200px' },
+      { key: 'id', label: t('chargePoint'), width: '120px' },
+      { key: 'text', label: t('text') },
+    ];
+  });
 
-  @ViewChild('logDataPaginator') set paginator(pager: MatPaginator) {
-    if (pager) this.dataSource.paginator = pager;
-  }
-  @ViewChild(MatSort) set sort(sorter: MatSort) {
-    if (sorter) this.dataSource.sort = sorter;
-  }
+  protected readonly time = logTime;
+  protected readonly fault = isFaultText;
+  protected readonly track = (m: Message, i: number) => `${m.time}|${m.id}|${i}`;
 
-  ngOnInit(): void {
-    this.loading = true;
+  constructor() {
     this.logger.subscribeOnUpdates();
+    this.logger
+      .getMessages()
+      .pipe(takeUntilDestroyed())
+      .subscribe(messages => this.messages.set([...messages]));
 
-    this.logger.getMessages().pipe(
-      takeUntil(this.destroy$)
-    ).subscribe((messages) => {
-      this.dataSource.data = messages;
-      this.loading = false;
-      this.cdr.markForCheck();
-    });
-
-    this.logger.isOnline$.pipe(
-      takeUntil(this.destroy$)
-    ).subscribe(status => {
-      this.isOnline = status;
-      this.cdr.markForCheck();
-    });
-
-    this.chargepointService.getChargePoints().pipe(
-      takeUntil(this.destroy$)
-    ).subscribe(points => {
-      this.chargePoints = points ?? [];
-      this.cdr.markForCheck();
-    });
-  }
-
-  ngAfterContentInit(): void {
-    const data = this.logger.currentMessages();
-    if (data.length !== this.dataSource.data.length) {
-      this.dataSource.data = data;
-      this.loading = false;
-    }
-    this.cdr.markForCheck();
-  }
-
-  applyFilter(event: any): void {
-    this.filter = event;
-    this.dataSource.filter = this.filter.trim().toLowerCase();
-    if (this.dataSource.paginator) {
-      this.dataSource.paginator.firstPage();
-    }
-  }
-
-  setRange(range: DateRange): void {
-    this.startDate = range.start;
-    this.endDate = range.end;
-  }
-
-  // Reload the log from the API for the selected period and charge point.
-  applyFilters(): void {
-    this.loading = true;
-    this.cdr.markForCheck();
-
-    this.logger.reload({
-      from: this.startDate ?? undefined,
-      to: this.endDate ?? undefined,
-      charge_point_id: this.chargePointFilter || undefined
-    }).pipe(
-      takeUntil(this.destroy$)
-    ).subscribe({
-      next: () => {
-        this.dataSource.paginator?.firstPage();
-        this.loading = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.loading = false;
-        this.cdr.markForCheck();
-      }
-    });
-  }
-
-  clearFilters(): void {
-    this.startDate = null;
-    this.endDate = null;
-    this.chargePointFilter = '';
-    this.applyFilters();
-  }
-
-  hasAdvancedFilters(): boolean {
-    return !!(this.startDate || this.endDate || this.chargePointFilter);
-  }
-
-  // Exports what the table currently shows: the loaded period, narrowed by the
-  // text filter.
-  exportCsv(): void {
-    const rows = this.dataSource.filteredData;
-    if (!rows.length) return;
-
-    const header = ['time', 'feature', 'charge_point_id', 'text'].join(',');
-    const lines = rows.map(row => [row.time, row.feature, row.id, row.text]
-      .map(value => this.csvCell(value))
-      .join(','));
-    const csv = [header, ...lines].join('\n');
-
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = this.exportFilename();
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
-  private csvCell(value: string): string {
-    const text = value ?? '';
-    return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-  }
-
-  private exportFilename(): string {
-    const format = (date: Date) => new Intl.DateTimeFormat('en-CA').format(date);
-    const charger = this.chargePointFilter ? `_${this.chargePointFilter}` : '';
-    if (this.startDate && this.endDate) {
-      return `system-log${charger}_${format(this.startDate)}_${format(this.endDate)}.csv`;
-    }
-    return `system-log${charger}_${format(new Date())}.csv`;
+    const query = computed(() => ({ from: this.from(), to: this.to(), cp: this.chargePoint(), loc: this.scope.id() }));
+    toObservable(query)
+      .pipe(
+        debounceTime(150),
+        tap(() => this.loading.set(true)),
+        switchMap(q =>
+          this.logger
+            .reload({
+              from: fromISODate(q.from) ?? undefined,
+              to: fromISODate(q.to) ?? undefined,
+              charge_point_id: q.cp || undefined,
+              location_id: q.loc || undefined,
+            })
+            .pipe(catchError(() => of(null))),
+        ),
+        takeUntilDestroyed(inject(DestroyRef)),
+      )
+      .subscribe(() => this.loading.set(false));
   }
 
   ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
     this.logger.onStop();
   }
 
-  // Get paginated and filtered data for mobile view
-  get paginatedData(): Message[] {
-    const filtered = this.dataSource.filteredData;
-    const paginator = this.dataSource.paginator;
-
-    if (!paginator) {
-      return filtered.slice(0, 10);
-    }
-
-    const startIndex = paginator.pageIndex * paginator.pageSize;
-    return filtered.slice(startIndex, startIndex + paginator.pageSize);
-  }
-
-  // Format full datetime in European format: DD-MM-YYYY HH:mm:ss
-  formatTime(timeStr: string): string {
-    if (!timeStr) return '';
-    const parts = timeStr.split(' ');
-    if (parts.length >= 2) {
-      const dateParts = parts[0].split('-');
-      if (dateParts.length === 3) {
-        return `${dateParts[2]}-${dateParts[1]}-${dateParts[0]} ${parts[1]}`;
-      }
-    }
-    return timeStr;
-  }
-
-  // Format time for mobile display (shorter format)
-  formatTimeShort(timeStr: string): string {
-    if (!timeStr) return '';
-    // Assuming format like "2024-01-15 14:30:45"
-    const parts = timeStr.split(' ');
-    if (parts.length >= 2) {
-      return parts[1]; // Return only time part
-    }
-    return timeStr;
-  }
-
-  // Format date for mobile display
-  formatDateShort(timeStr: string): string {
-    if (!timeStr) return '';
-    const parts = timeStr.split(' ');
-    if (parts.length >= 1) {
-      // Return date in shorter format DD-MM
-      const dateParts = parts[0].split('-');
-      if (dateParts.length === 3) {
-        return `${dateParts[2]}-${dateParts[1]}`;
-      }
-    }
-    return timeStr;
-  }
-
-  // Check if message contains error
-  isErrorMessage(text: string): boolean {
-    const message = text?.toLowerCase()
-    return message.includes('error') || message.includes('fault');
+  exportCsv(): void {
+    const cp = this.chargePoint() ? `_${this.chargePoint()}` : '';
+    const loc = this.scope.id() ? `_${this.scope.id()}` : '';
+    downloadCsv(
+      `system-log${loc}${cp}_${this.from()}_${this.to()}.csv`,
+      ['time', 'feature', 'charge_point_id', 'text'],
+      this.rows().map(m => [m.time, m.feature, m.id, m.text]),
+    );
   }
 }

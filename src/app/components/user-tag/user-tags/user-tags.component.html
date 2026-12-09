@@ -1,132 +1,54 @@
-@if (loading) {
-  <div><mat-progress-bar mode="indeterminate" /></div>
-}
+<gk-page-header [title]="'nav.rfid' | translate">
+  <a matButton="filled" routerLink="/user-tags/add">
+    <gk-icon name="add" [size]="18" />
+    {{ 'userTags.addTag' | translate }}
+  </a>
+</gk-page-header>
 
-<div class="tags-container">
-  <!-- Filter and Add button -->
-  <div class="filter-container">
-    <mat-form-field appearance="fill" class="filter-field">
-      <mat-label>{{ 'userTags.filter' | translate }}</mat-label>
-      <input matInput [placeholder]="'userTags.search' | translate" [(ngModel)]="filter" name="filter" (ngModelChange)="applyFilter($event)"/>
-      @if (filter) {
-        <button matSuffix mat-icon-button class="filter-clear-btn" [attr.aria-label]="'common.clear' | translate" (click)="applyFilter('')">
-          <mat-icon>close</mat-icon>
-        </button>
-      }
-    </mat-form-field>
-    <button mat-raised-button color="primary" routerLink="/user-tags/add" class="add-button">
-      <mat-icon>add</mat-icon>
-      {{ 'userTags.addTag' | translate }}
-    </button>
-  </div>
+<div class="filters">
+  <mat-form-field class="search">
+    <mat-label>{{ 'userTags.filter' | translate }}</mat-label>
+    <gk-icon matPrefix name="search" [size]="18" />
+    <input matInput [ngModel]="query()" (ngModelChange)="query.set($event)" />
+  </mat-form-field>
+  <span class="count">{{ 'userTags.count' | translate: { count: rows().length } }}</span>
+</div>
 
-  <!-- Mobile Card Layout -->
-  @if (isMobile$ | async) {
-    <mat-accordion class="tag-accordion">
-      @for (row of paginatedData; track row.id_tag) {
-        <mat-expansion-panel class="tag-panel">
-          <mat-expansion-panel-header>
-            <mat-panel-title class="tag-panel-title">
-              <span class="tag-id">{{ row.id_tag }}</span>
-              @if (!row.is_enabled) {
-                <span class="tag-status-badge disabled">{{ 'userTags.disabled' | translate }}</span>
-              }
-            </mat-panel-title>
-            <mat-panel-description class="tag-panel-description">
-              {{ formatDate(row.last_seen) }}
-            </mat-panel-description>
-          </mat-expansion-panel-header>
-          <div class="tag-details">
-            @if (row.username) {
-              <div class="tag-detail-row">
-                <span class="tag-detail-label">{{ 'userTags.username' | translate }}</span>
-                <span class="tag-detail-value">{{ row.username }}</span>
-              </div>
-            }
-            @if (row.source) {
-              <div class="tag-detail-row">
-                <span class="tag-detail-label">{{ 'userTags.source' | translate }}</span>
-                <span class="tag-detail-value">{{ row.source }}</span>
-              </div>
-            }
-            @if (row.date_registered) {
-              <div class="tag-detail-row">
-                <span class="tag-detail-label">{{ 'userTags.registered' | translate }}</span>
-                <span class="tag-detail-value">{{ formatDate(row.date_registered) }}</span>
-              </div>
-            }
-            @if (row.note) {
-              <div class="tag-detail-row">
-                <span class="tag-detail-label">{{ 'userTags.note' | translate }}</span>
-                <span class="tag-detail-value">{{ row.note }}</span>
-              </div>
-            }
-            <div class="tag-actions">
-              <app-row-actions [actions]="actionsFor(row)" [forLabel]="row.id_tag" />
-            </div>
-          </div>
-        </mat-expansion-panel>
-      } @empty {
-        @if (filter) {
-          <div class="no-data">{{ 'userTags.noTagsMatching' | translate }} '{{ filter }}'</div>
-        } @else {
-          <div class="no-data">{{ 'userTags.noTags' | translate }}</div>
-        }
-      }
-    </mat-accordion>
-
-    <!-- Mobile Paginator -->
-    <mat-paginator #tagDataPaginator
-      [pageSizeOptions]="[10, 25, 50]"
-      [showFirstLastButtons]="false"
-      [attr.aria-label]="'transactionsList.selectPage' | translate" />
-  } @else {
-    <!-- Desktop Table Layout -->
-    <div class="mat-elevation-z8">
-      <div class="table-responsive">
-        <table mat-table matSort [dataSource]="dataSource">
-          <ng-container matColumnDef="id_tag">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'userTags.headers.idTag' | translate }}</th>
-            <td mat-cell *matCellDef="let row">{{ row.id_tag }}</td>
-          </ng-container>
-          <ng-container matColumnDef="username">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'userTags.headers.username' | translate }}</th>
-            <td mat-cell *matCellDef="let row">{{ row.username }}</td>
-          </ng-container>
-          <ng-container matColumnDef="source">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'userTags.headers.source' | translate }}</th>
-            <td mat-cell *matCellDef="let row">{{ row.source }}</td>
-          </ng-container>
-          <ng-container matColumnDef="note">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'userTags.headers.note' | translate }}</th>
-            <td mat-cell *matCellDef="let row">{{ row.note }}</td>
-          </ng-container>
-          <ng-container matColumnDef="last_seen">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'userTags.headers.lastSeen' | translate }}</th>
-            <td mat-cell *matCellDef="let row">{{ formatDate(row.last_seen) }}</td>
-          </ng-container>
-          <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef>{{ 'userTags.headers.actions' | translate }}</th>
-            <td mat-cell *matCellDef="let row">
-              <app-row-actions [actions]="actionsFor(row)" [forLabel]="row.id_tag" />
-            </td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-
-          <tr *matNoDataRow>
-            @if (filter) {
-              <td class="mat-cell" colspan="6">{{ 'userTags.noTagsMatching' | translate }} '{{ filter }}'</td>
-            }
-          </tr>
-        </table>
-      </div>
-
-      <mat-paginator #tagDataPaginator
-        [pageSizeOptions]="[10, 50, 100]"
-        [showFirstLastButtons]="showFirstLastButtons"
-        [attr.aria-label]="'transactionsList.selectPage' | translate" />
-    </div>
+<div class="progress">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
   }
 </div>
+
+<section class="card card-flush">
+  <gk-table
+    [rows]="rows()"
+    [columns]="columns()"
+    [trackBy]="track"
+    [clickable]="true"
+    (rowClick)="open($event)"
+    [loading]="loading()"
+    [emptyText]="(query() ? 'userTags.noTagsMatching' : 'userTags.noTags') | translate"
+  >
+    <ng-template gkCell="id_tag" let-row>
+      <span class="mono">{{ row.id_tag }}</span>
+      @if (!row.is_enabled) {
+        <gk-badge status="offline">{{ 'userTags.disabled' | translate }}</gk-badge>
+      }
+    </ng-template>
+    <ng-template gkCell="username" let-row>{{ row.username || '—' }}</ng-template>
+    <ng-template gkCell="note" let-row>{{ row.note || '—' }}</ng-template>
+    <ng-template gkCell="last_seen" let-row>
+      @if (row.last_seen) {
+        {{ time(row.last_seen) | gkDate }}
+      } @else {
+        {{ 'users.never' | translate }}
+      }
+    </ng-template>
+    <ng-template gkCell="actions" let-row>
+      <span (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
+        <app-row-actions [actions]="actionsFor(row)" [forLabel]="row.id_tag" />
+      </span>
+    </ng-template>
+  </gk-table>
+</section>

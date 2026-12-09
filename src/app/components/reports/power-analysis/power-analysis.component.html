@@ -1,109 +1,31 @@
-@if (loading) {
-  <div><mat-progress-bar mode="indeterminate" /></div>
-}
+<gk-page-header
+  [title]="'nav.power' | translate"
+  [subtitle]="scope.id() ? scope.nameOf(scope.id()) : ('shell.allLocations' | translate)"
+/>
 
-<!-- Desktop: always visible filter container -->
-<div class="filter-container desktop-only">
-  <mat-form-field appearance="outline" class="date-range-field">
-    <mat-label>{{ 'reports.power.dateRange' | translate }}</mat-label>
-    <mat-date-range-input [rangePicker]="pickerDesktop">
-      <input matStartDate [(ngModel)]="startDate" [placeholder]="'reports.power.start' | translate" />
-      <input matEndDate [(ngModel)]="endDate" [placeholder]="'reports.power.end' | translate" />
-    </mat-date-range-input>
-    <mat-hint>{{ 'reports.power.dateHint' | translate }}</mat-hint>
-    <mat-datepicker-toggle matSuffix [for]="pickerDesktop" />
-    <button mat-icon-button matSuffix [matMenuTriggerFor]="rangeMenuDesktop" [attr.aria-label]="'reports.power.selectRange' | translate">
-      <mat-icon>keyboard_arrow_down</mat-icon>
-    </button>
-    <mat-menu #rangeMenuDesktop="matMenu">
-      @for (range of predefinedRanges; track range.label) {
-        <button mat-menu-item (click)="setRange(range.range)">{{ range.label | translate }}</button>
-      }
-    </mat-menu>
-    <mat-date-range-picker #pickerDesktop />
-  </mat-form-field>
+<div class="filters">
+  <gk-date-range [(start)]="from" [(end)]="to" [label]="'availability.period' | translate" />
 
-  <mat-form-field appearance="outline" class="station-select-field">
+  <mat-form-field class="station-select-field">
     <mat-label>{{ 'reports.power.station' | translate }}</mat-label>
-    <mat-select [(ngModel)]="selectedStation">
+    <mat-select [(ngModel)]="selectedStation" (ngModelChange)="loadData()">
       <mat-option value="">{{ 'reports.power.allStations' | translate }}</mat-option>
-      @for (cp of chargePoints; track cp.id) {
+      @for (cp of chargePoints(); track cp.id) {
         <mat-option [value]="cp.id">{{ cp.title }}</mat-option>
       }
     </mat-select>
   </mat-form-field>
 
-  <mat-form-field appearance="outline" class="group-select-field">
+  <mat-form-field class="group-select-field">
     <mat-label>{{ 'reports.power.group' | translate }}</mat-label>
-    <mat-select [(ngModel)]="selectedGroup">
+    <mat-select [(ngModel)]="selectedGroup" (ngModelChange)="loadData()">
       <mat-option value="">{{ 'reports.power.allGroups' | translate }}</mat-option>
       @for (group of groups; track group.id) {
         <mat-option [value]="group.id">{{ group.name | translate }}</mat-option>
       }
     </mat-select>
   </mat-form-field>
-
-  <button mat-raised-button color="primary" (click)="loadData()" [disabled]="loading">
-    <mat-icon>refresh</mat-icon>
-    {{ 'reports.power.loadData' | translate }}
-  </button>
 </div>
-
-<!-- Mobile: collapsible filter panel -->
-<mat-expansion-panel class="filter-panel mobile-only" [expanded]="false">
-  <mat-expansion-panel-header>
-    <mat-panel-title>
-      <mat-icon>filter_list</mat-icon>
-      {{ 'reports.power.filters' | translate }}
-    </mat-panel-title>
-  </mat-expansion-panel-header>
-
-  <div class="filter-container">
-    <mat-form-field appearance="outline" class="date-range-field">
-      <mat-label>{{ 'reports.power.dateRange' | translate }}</mat-label>
-      <mat-date-range-input [rangePicker]="pickerMobile">
-        <input matStartDate [(ngModel)]="startDate" [placeholder]="'reports.power.start' | translate" />
-        <input matEndDate [(ngModel)]="endDate" [placeholder]="'reports.power.end' | translate" />
-      </mat-date-range-input>
-      <mat-hint>{{ 'reports.power.dateHint' | translate }}</mat-hint>
-      <mat-datepicker-toggle matSuffix [for]="pickerMobile" />
-      <button mat-icon-button matSuffix [matMenuTriggerFor]="rangeMenuMobile" [attr.aria-label]="'reports.power.selectRange' | translate">
-        <mat-icon>keyboard_arrow_down</mat-icon>
-      </button>
-      <mat-menu #rangeMenuMobile="matMenu">
-        @for (range of predefinedRanges; track range.label) {
-          <button mat-menu-item (click)="setRange(range.range)">{{ range.label | translate }}</button>
-        }
-      </mat-menu>
-      <mat-date-range-picker #pickerMobile />
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="station-select-field">
-      <mat-label>{{ 'reports.power.station' | translate }}</mat-label>
-      <mat-select [(ngModel)]="selectedStation">
-        <mat-option value="">{{ 'reports.power.allStations' | translate }}</mat-option>
-        @for (cp of chargePoints; track cp.id) {
-          <mat-option [value]="cp.id">{{ cp.title }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="group-select-field">
-      <mat-label>{{ 'reports.power.group' | translate }}</mat-label>
-      <mat-select [(ngModel)]="selectedGroup">
-        <mat-option value="">{{ 'reports.power.allGroups' | translate }}</mat-option>
-        @for (group of groups; track group.id) {
-          <mat-option [value]="group.id">{{ group.name | translate }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-
-    <button mat-raised-button color="primary" (click)="loadData()" [disabled]="loading">
-      <mat-icon>refresh</mat-icon>
-      {{ 'reports.power.loadData' | translate }}
-    </button>
-  </div>
-</mat-expansion-panel>
 
 <div class="view-bar">
   <mat-button-toggle-group [(ngModel)]="view" (ngModelChange)="onViewChange()" [attr.aria-label]="'reports.power.view' | translate">
@@ -120,9 +42,10 @@
   }
 </div>
 
-<div class="current-period">
-  <span class="period-label">{{ 'reports.power.period' | translate }}</span>
-  <span class="period-value">{{ startDate | date:'dd-MM-yyyy' }} — {{ endDate | date:'dd-MM-yyyy' }}</span>
+<div class="progress">
+  @if (loading) {
+    <mat-progress-bar mode="indeterminate" />
+  }
 </div>
 
 <div class="tab-content">

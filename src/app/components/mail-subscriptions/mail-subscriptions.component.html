@@ -1,18 +1,22 @@
-@if (loading()) {
-  <div><mat-progress-bar mode="indeterminate" /></div>
-}
+<gk-page-header
+  [title]="'nav.mailReports' | translate"
+  [subtitle]="'mailSubscriptions.addresses' | translate: { n: recipients().length }"
+>
+  @if (!formOpen()) {
+    <button matButton="filled" type="button" (click)="startCreate()">
+      <gk-icon name="add" [size]="18" />
+      {{ 'mailSubscriptions.addAddress' | translate }}
+    </button>
+  }
+</gk-page-header>
+
+<div class="progress">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>
 
 <div class="mail-subs-container">
-  <div class="mail-subs-toolbar">
-    <span class="mail-subs-count">{{ 'mailSubscriptions.addresses' | translate: {n: recipients().length} }}</span>
-    @if (!formOpen()) {
-      <button mat-raised-button color="primary" type="button" (click)="startCreate()">
-        <mat-icon>add</mat-icon>
-        {{ 'mailSubscriptions.addAddress' | translate }}
-      </button>
-    }
-  </div>
-
   @if (formOpen()) {
     <mat-card class="mail-subs-form-card">
       <mat-card-header>

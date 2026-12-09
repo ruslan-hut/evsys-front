@@ -9,7 +9,7 @@ import {AccountService} from '../../../service/account.service';
 import {ErrorService} from '../../../service/error.service';
 import {User} from '../../../models/user';
 
-import {MatCard, MatCardActions, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle} from '@angular/material/card';
+import {MatCard, MatCardActions, MatCardContent, MatCardFooter} from '@angular/material/card';
 import {MatError, MatFormField, MatHint, MatLabel} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {MatOption, MatSelect} from '@angular/material/select';
@@ -20,14 +20,20 @@ import {MatSlideToggle} from '@angular/material/slide-toggle';
 import {Clipboard} from '@angular/cdk/clipboard';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 
+import { PageHeader } from '../../../kit/page-header';
+import { Icon } from '../../../kit/icon';
+import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-user-edit',
   templateUrl: './user-edit.component.html',
   styleUrls: ['./user-edit.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PageHeader,
+    Icon,
+    RouterLink,
     ReactiveFormsModule,
-    MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatCardActions, MatCardFooter,
+    MatCard, MatCardContent, MatCardActions, MatCardFooter,
     MatFormField, MatLabel, MatError, MatHint,
     MatInput,
     MatSelect, MatOption,

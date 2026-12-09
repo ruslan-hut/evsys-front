@@ -166,6 +166,8 @@
     "languageEs": "Español"
   },
   "userProfile": {
+    "title": "Profile",
+    "noPaymentMethods": "No payment methods configured",
     "appearance": "Appearance",
     "theme": "Theme",
     "startPage": "Start Page",
@@ -345,7 +347,9 @@
     "viewDetails": "View details",
     "hasRetry": "Active payment retry",
     "selectPage": "Select page of transactions",
-    "all": "All"
+    "all": "All",
+    "count": "Transactions",
+    "totalAmount": "Total amount"
   },
   "paymentRetries": {
     "title": "Payment retry queue",
@@ -577,6 +581,7 @@
     "filter": "Filter",
     "search": "search…",
     "clear": "Clear",
+    "count": "{{count}} tags",
     "addTag": "Add Tag",
     "disabled": "Disabled",
     "username": "Username:",
@@ -689,6 +694,7 @@
     "title": "Users",
     "filter": "Filter",
     "search": "search…",
+    "count": "{{count}} users",
     "addUser": "Add User",
     "headers": {
       "username": "Username",
@@ -1410,5 +1416,27 @@
   },
   "stations": {
     "unassigned": "No location"
+  },
+  "logs": {
+    "live": "Live",
+    "disconnected": "Disconnected",
+    "exportCsv": "Export CSV",
+    "chargePoint": "Charge point",
+    "allChargePoints": "All charge points",
+    "count": "{{count}} records",
+    "empty": "No log records for this period",
+    "levels": {
+      "error": "Error",
+      "warning": "Warning",
+      "info": "Info"
+    },
+    "columns": {
+      "time": "Time",
+      "feature": "Message",
+      "chargePoint": "Charge point",
+      "text": "Details",
+      "level": "Level",
+      "category": "Category"
+    }
   }
 }

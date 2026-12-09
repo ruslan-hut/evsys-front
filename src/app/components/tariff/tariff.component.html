@@ -1,45 +1,19 @@
-@if (tariffData.data != undefined) {
-<mat-card>
-  <mat-card-header>
-    <mat-card-title>{{ 'tariff.title' | translate }}</mat-card-title>
-    <mat-card-title>{{ 'tariff.updatedBy' | translate }} {{ getUpdatedString() }}</mat-card-title>
-  </mat-card-header>
-  <mat-card-content>
-    <p>{{ 'tariff.intro' | translate }}</p>
-  </mat-card-content>
-  <mat-card-content>
-    <table mat-table [dataSource]="tariffData.data">
-      <ng-container matColumnDef="tariffID">
-        <th mat-header-cell *matHeaderCellDef>{{ 'tariff.headers.tariffId' | translate }}</th>
-        <td mat-cell *matCellDef="let item">
-          {{ item.id }}
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="network">
-        <th mat-header-cell *matHeaderCellDef>{{ 'tariff.headers.network' | translate }}</th>
-        <td mat-cell *matCellDef="let item">
-          ES*H2P
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="country">
-        <th mat-header-cell *matHeaderCellDef>{{ 'tariff.headers.country' | translate }}</th>
-        <td mat-cell *matCellDef="let item">
-          Spain
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="price">
-        <th mat-header-cell *matHeaderCellDef>{{ 'tariff.headers.pricePerKwh' | translate }}</th>
-        <td mat-cell *matCellDef="let item">
-          {{ item.elements[0]?.price_components[0]?.price | currency:item.currency }}
-        </td>
-      </ng-container>
-      <!-- Header and Row Declarations -->
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-    </table>
-  </mat-card-content>
-  <mat-card-content>
-    <h5>{{ 'tariff.footer' | translate }}</h5>
-  </mat-card-content>
-</mat-card>
-}
+<gk-page-header
+  [title]="'nav.roamingTariff' | translate"
+  [subtitle]="updated ? ('tariff.updatedBy' | translate) + ' ' + updated : ''"
+/>
+
+<p class="intro">{{ 'tariff.intro' | translate }}</p>
+
+<section class="card card-flush">
+  <gk-table [rows]="rows" [columns]="columns()" [trackBy]="track">
+    <ng-template gkCell="id" let-row><span class="mono">{{ row.id }}</span></ng-template>
+    <ng-template gkCell="network" let-row><span class="mono">ES*H2P</span></ng-template>
+    <ng-template gkCell="country" let-row>Spain</ng-template>
+    <ng-template gkCell="price" let-row>
+      {{ row.elements[0]?.price_components[0]?.price | currency: row.currency }}
+    </ng-template>
+  </gk-table>
+</section>
+
+<p class="footer">{{ 'tariff.footer' | translate }}</p>

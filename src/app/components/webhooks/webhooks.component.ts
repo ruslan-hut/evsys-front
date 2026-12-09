@@ -1,14 +1,10 @@
-import {ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject} from '@angular/core';
-import {DatePipe} from '@angular/common';
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, computed, inject} from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatNoDataRow} from '@angular/material/table';
-import {MatProgressBar} from '@angular/material/progress-bar';
 import {MatFormField, MatLabel, MatHint} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {MatSlideToggle} from '@angular/material/slide-toggle';
 import {MatButton, MatIconButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
-import {MatCard, MatCardContent, MatCardHeader, MatCardTitle} from '@angular/material/card';
 import {MatDialog} from '@angular/material/dialog';
 import {forkJoin, of} from 'rxjs';
 import {catchError} from 'rxjs/operators';
@@ -21,6 +17,11 @@ import {ErrorService} from '../../service/error.service';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 
 import {RowAction, RowActionsComponent} from '../ui/row-actions/row-actions.component';
+import {PageHeader} from '../../kit/page-header';
+import {Badge} from '../../kit/badge';
+import {Icon} from '../../kit/icon';
+import {Cell, Table, TableColumn} from '../../kit/table';
+import {DatePipe, NumPipe} from '../../kit/pipes';
 
 @Component({
   selector: 'app-webhooks',
@@ -30,14 +31,9 @@ import {RowAction, RowActionsComponent} from '../ui/row-actions/row-actions.comp
   imports: [
     RowActionsComponent,
     ReactiveFormsModule,
-    DatePipe,
-    MatProgressBar,
-    MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell,
-    MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatNoDataRow,
     MatFormField, MatLabel, MatHint, MatInput,
-    MatSlideToggle, MatButton, MatIconButton, MatIcon,
-    MatCard, MatCardContent, MatCardHeader, MatCardTitle,
-    TranslatePipe,
+    MatSlideToggle, MatButton, MatIconButton,
+    TranslatePipe, PageHeader, Badge, Icon, Table, Cell, DatePipe, NumPipe,
   ],
 })
 export class WebhooksComponent implements OnInit {
@@ -48,9 +44,38 @@ export class WebhooksComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
 
-  readonly healthColumns = ['name', 'enabled', 'pending', 'failed', 'delivered', 'oldestPending', 'lastDelivered'];
-  readonly subscriberColumns = ['name', 'url', 'events', 'enabled', 'actions'];
-  readonly failureColumns = ['created', 'subscriber', 'type', 'status', 'attempts', 'nextAttempt', 'error'];
+  private readonly labels = toSignal(this.translate.stream('webhooks.headers'), {initialValue: {} as Record<string, string>});
+  private label(key: string): string {
+    return this.labels()?.[key] ?? key;
+  }
+  readonly healthColumns = computed<TableColumn[]>(() => [
+    {key: 'name', label: this.label('name')},
+    {key: 'enabled', label: this.label('enabled')},
+    {key: 'pending', label: this.label('pending'), numeric: true},
+    {key: 'failed', label: this.label('failed'), numeric: true},
+    {key: 'delivered', label: this.label('delivered'), numeric: true},
+    {key: 'oldest_pending', label: this.label('oldestPending'), hideOnMobile: true},
+    {key: 'last_delivered', label: this.label('lastDelivered'), hideOnMobile: true},
+  ]);
+  readonly subscriberColumns = computed<TableColumn[]>(() => [
+    {key: 'name', label: this.label('name')},
+    {key: 'url', label: this.label('url'), hideOnMobile: true},
+    {key: 'events', label: this.label('events')},
+    {key: 'enabled', label: this.label('enabled')},
+    {key: 'actions', label: '', width: '56px'},
+  ]);
+  readonly failureColumns = computed<TableColumn[]>(() => [
+    {key: 'created_at', label: this.label('created')},
+    {key: 'subscriber', label: this.label('subscriber')},
+    {key: 'type', label: this.label('type'), hideOnMobile: true},
+    {key: 'status', label: this.label('status')},
+    {key: 'attempts', label: this.label('attempts'), numeric: true, hideOnMobile: true},
+    {key: 'next_attempt', label: this.label('nextAttempt'), hideOnMobile: true},
+    {key: 'last_error', label: this.label('error')},
+  ]);
+  protected readonly trackHealth = (h: WebhookHealth) => h.name;
+  protected readonly trackSubscriber = (s: WebhookSubscriber) => s.id ?? s.name;
+  protected readonly trackFailure = (d: WebhookDelivery) => d.subscriber + d.event_id;
 
   loading = false;
   saving = false;

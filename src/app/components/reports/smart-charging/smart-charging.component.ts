@@ -1,24 +1,18 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject, DestroyRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef, inject, effect } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {Router} from '@angular/router';
-import {combineLatest, of} from 'rxjs';
-import {catchError} from 'rxjs/operators';
 
 import {MatCard, MatCardContent} from '@angular/material/card';
 import {MatProgressBar} from '@angular/material/progress-bar';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatSelect} from '@angular/material/select';
-import {MatOption} from '@angular/material/core';
 import {MatIcon} from '@angular/material/icon';
-import {MatIconButton} from '@angular/material/button';
-import {MatTooltip} from '@angular/material/tooltip';
 import {TranslatePipe} from '@ngx-translate/core';
 
 import {ChargepointService} from '../../../service/chargepoint.service';
 import {TimeService} from '../../../service/time.service';
 import {Chargepoint} from '../../../models/chargepoint';
 import {Connector} from '../../../models/connector';
-import {ChargingLocation} from '../../../models/charging-location';
+import {LocationScope} from '../../../shell/location-scope';
+import {PageHeader} from '../../../kit/page-header';
 
 // Where a charge point's power limits stand, derived from its connectors'
 // stored verdicts. 'enforced' means every limit that was asked for was taken;
@@ -46,64 +40,48 @@ interface ChargerRow {
   connectors: ConnectorRow[],
 }
 
-// Options for the location filter. ALL is the sentinel for "every location".
-const ALL_LOCATIONS = '';
-
 @Component({
   selector: 'app-smart-charging',
   templateUrl: './smart-charging.component.html',
   styleUrl: './smart-charging.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    MatCard, MatCardContent, MatProgressBar, MatFormField, MatLabel,
-    MatSelect, MatOption, MatIcon, MatIconButton, MatTooltip, TranslatePipe
+    MatCard, MatCardContent, MatProgressBar, MatIcon, TranslatePipe, PageHeader
   ]
 })
-export class SmartChargingComponent implements OnInit {
+export class SmartChargingComponent {
   private readonly chargePointService = inject(ChargepointService);
   readonly timeService = inject(TimeService);
   private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly cdr = inject(ChangeDetectorRef);
+  protected readonly scope = inject(LocationScope);
 
-  readonly allLocations = ALL_LOCATIONS;
   loading = false;
 
-  // Every smart-charging charge point, and the subset shown under the current
-  // location filter.
+  // Every smart-charging charge point, and the subset shown under the location
+  // switcher.
   private allChargers: ChargerRow[] = [];
   chargers: ChargerRow[] = [];
-
-  // Locations that actually have a smart-charging charge point, so the filter
-  // never offers a site with nothing to show.
-  locations: ChargingLocation[] = [];
-  selectedLocation = ALL_LOCATIONS;
 
   // Roll-up over the filtered set.
   enforcedCount = 0;
   notEnforcedCount = 0;
   noLimitCount = 0;
 
-  ngOnInit(): void {
-    this.loadData();
-  }
-
-  loadData(): void {
+  constructor() {
+    // getChargePoints() is a live BehaviorSubject that never completes, so the
+    // view stays current as charge points change over the websocket.
     this.loading = true;
-    // getChargePoints() is a live BehaviorSubject that never completes, so
-    // combineLatest - not forkJoin - is what emits here; it also keeps the view
-    // current as charge points change over the websocket. Locations are a
-    // one-shot lookup for the filter names; a failure there must not blank the
-    // charge points, which still group by location_id on their own.
-    combineLatest([
-      this.chargePointService.getChargePoints(),
-      this.chargePointService.getLocations().pipe(catchError(() => of([])))
-    ])
-      .pipe(takeUntilDestroyed(this.destroyRef))
+    this.chargePointService.getChargePoints()
+      .pipe(takeUntilDestroyed())
       .subscribe({
-        next: ([chargePoints, locations]) => {
-          this.build(chargePoints, locations ?? []);
+        next: chargePoints => {
+          this.allChargers = chargePoints
+            .filter(cp => cp.smart_charging)
+            .map(cp => this.toRow(cp))
+            .sort((a, b) => a.chargePointId.localeCompare(b.chargePointId));
           this.loading = false;
+          this.applyFilter();
           this.cdr.markForCheck();
         },
         error: () => {
@@ -111,33 +89,12 @@ export class SmartChargingComponent implements OnInit {
           this.cdr.markForCheck();
         }
       });
-  }
 
-  private build(chargePoints: Chargepoint[], locations: ChargingLocation[]): void {
-    this.allChargers = chargePoints
-      .filter(cp => cp.smart_charging)
-      .map(cp => this.toRow(cp))
-      .sort((a, b) => a.chargePointId.localeCompare(b.chargePointId));
-
-    // Only offer locations that have a smart-charging charge point behind them.
-    const present = new Set(this.allChargers.map(c => c.locationId).filter(id => id !== ''));
-    this.locations = locations
-      .filter(loc => present.has(loc.id))
-      .sort((a, b) => (a.name ?? a.id).localeCompare(b.name ?? b.id));
-
-    // A charge point may reference a location the list did not return; keep it
-    // reachable through a synthesised entry rather than hiding it.
-    for (const id of present) {
-      if (!this.locations.some(loc => loc.id === id)) {
-        this.locations.push({id, name: id, address: '', city: '', power_limit: 0, default_power_limit: 0});
-      }
-    }
-
-    // A filter pointing at a location that just disappeared falls back to All.
-    if (this.selectedLocation !== ALL_LOCATIONS && !present.has(this.selectedLocation)) {
-      this.selectedLocation = ALL_LOCATIONS;
-    }
-    this.applyFilter();
+    effect(() => {
+      this.scope.chargePointIds();
+      this.applyFilter();
+      this.cdr.markForCheck();
+    });
   }
 
   private toRow(cp: Chargepoint): ChargerRow {
@@ -184,16 +141,12 @@ export class SmartChargingComponent implements OnInit {
     return 'no-limit';
   }
 
-  onLocationChange(locationId: string): void {
-    this.selectedLocation = locationId;
-    this.applyFilter();
-    this.cdr.markForCheck();
-  }
-
   private applyFilter(): void {
-    this.chargers = this.selectedLocation === ALL_LOCATIONS
-      ? this.allChargers
-      : this.allChargers.filter(c => c.locationId === this.selectedLocation);
+    const location = this.scope.id();
+    const ids = this.scope.chargePointIds();
+    this.chargers = ids
+      ? this.allChargers.filter(c => ids.has(c.chargePointId) || c.locationId === location)
+      : this.allChargers;
 
     this.enforcedCount = this.chargers.filter(c => c.state === 'enforced').length;
     this.notEnforcedCount = this.chargers.filter(c => c.state === 'not-enforced').length;
@@ -206,10 +159,6 @@ export class SmartChargingComponent implements OnInit {
       case 'not-enforced': return 'error';
       default: return 'remove_circle_outline';
     }
-  }
-
-  refresh(): void {
-    this.loadData();
   }
 
   navigateToStation(chargePointId: string): void {

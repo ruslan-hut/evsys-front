@@ -82,14 +82,15 @@ describe('TransactionDetailComponent', () => {
   });
 
   function headerButtons(): HTMLButtonElement[] {
-    return Array.from(fixture.nativeElement.querySelectorAll('.header-actions button') as NodeListOf<HTMLButtonElement>);
+    return Array.from(fixture.nativeElement.querySelectorAll('gk-page-header button') as NodeListOf<HTMLButtonElement>);
   }
 
-  it('renders three header buttons: back, save pdf, send email', () => {
+  it('renders a back link and two header buttons: save pdf, send email', () => {
+    expect(fixture.nativeElement.querySelector('button.back')).toBeTruthy();
     const buttons = headerButtons();
-    expect(buttons.length).toBe(3);
+    expect(buttons.length).toBe(2);
     expect(buttons.map(b => b.querySelector('mat-icon')?.textContent?.trim()))
-      .toEqual(['arrow_back', 'picture_as_pdf', 'email']);
+      .toEqual(['picture_as_pdf', 'email']);
   });
 
   it('shows icons only, with no visible button text', () => {

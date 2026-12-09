@@ -140,6 +140,9 @@ export class LoggerService implements OnDestroy {
     if (logFilter.charge_point_id) {
       params = params.set('charge_point_id', logFilter.charge_point_id);
     }
+    if (logFilter.location_id) {
+      params = params.set('location_id', logFilter.location_id);
+    }
 
     return this.http.get<Message[]>(url, { params })
       .pipe(catchError(this.errorHandler.bind(this)));

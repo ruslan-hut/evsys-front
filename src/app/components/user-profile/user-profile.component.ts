@@ -19,10 +19,12 @@ import { AppLanguage, LanguageService } from '../../service/language.service';
 import { MailSubscriptionService } from '../../service/mail-subscription.service';
 import { ReportLocation } from '../../models/mail-subscription';
 
+import { PageHeader } from '../../kit/page-header';
 @Component({
   selector: 'app-user-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PageHeader,
     MatCard,
     MatCardHeader,
     MatCardTitle,

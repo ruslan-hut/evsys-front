@@ -3,6 +3,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ActivatedRoute, Router} from '@angular/router';
 import {MatTab, MatTabContent, MatTabGroup} from '@angular/material/tabs';
 import {TranslatePipe} from '@ngx-translate/core';
+import {PageHeader} from '../../kit/page-header';
 import {AISettingsComponent} from './ai-settings/ai-settings.component';
 import {AIReportsComponent} from './ai-reports/ai-reports.component';
 import {AIUsageComponent} from './ai-usage/ai-usage.component';
@@ -18,7 +19,7 @@ type TabKey = typeof TAB_KEYS[number];
   templateUrl: './ai-analysis.component.html',
   styleUrl: './ai-analysis.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatTabGroup, MatTab, MatTabContent, AISettingsComponent, AIReportsComponent, AIUsageComponent, TranslatePipe],
+  imports: [PageHeader, MatTabGroup, MatTab, MatTabContent, AISettingsComponent, AIReportsComponent, AIUsageComponent, TranslatePipe],
 })
 export class AIAnalysisComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);

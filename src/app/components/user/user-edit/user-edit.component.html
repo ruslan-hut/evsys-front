@@ -1,22 +1,24 @@
-@if (loading) {
-  <mat-progress-bar mode="indeterminate" />
-}
+<a class="back" routerLink="/users">
+  <gk-icon name="arrow_back" [size]="16" />
+  {{ 'nav.users' | translate }}
+</a>
+
+<gk-page-header [title]="isEditMode ? ('userEdit.editUser' | translate: { username: username }) : ('userEdit.newUser' | translate)">
+  @if (isEditMode) {
+    <button mat-icon-button (click)="copyUsername()" [attr.aria-label]="'userEdit.copyUsername' | translate">
+      <mat-icon>content_copy</mat-icon>
+    </button>
+  }
+</gk-page-header>
+
+<div class="progress">
+  @if (loading) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>
 
 <div class="user-edit-container">
   <mat-card>
-    <mat-card-header>
-      <mat-card-title class="title-with-action">
-        @if (isEditMode) {
-          <span>{{ 'userEdit.editUser' | translate:{ username: username } }}</span>
-          <button mat-icon-button (click)="copyUsername()" [attr.aria-label]="'userEdit.copyUsername' | translate" class="copy-button">
-            <mat-icon>content_copy</mat-icon>
-          </button>
-        } @else {
-          {{ 'userEdit.newUser' | translate }}
-        }
-      </mat-card-title>
-    </mat-card-header>
-
     <mat-card-content>
       <form [formGroup]="form" (ngSubmit)="onSubmit()" class="user-form">
         @if (!isEditMode) {

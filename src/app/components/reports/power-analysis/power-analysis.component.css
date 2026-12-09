@@ -12,7 +12,7 @@
 .date-range-field { display: flex; align-items: center; }
 .station-select-field { min-width: 180px; }
 .group-select-field { min-width: 140px; }
-.view-bar { display: flex; gap: var(--spacing-md); flex-wrap: wrap; padding: 0 var(--spacing-md) var(--spacing-sm); }
+.view-bar { display: flex; gap: var(--spacing-md); flex-wrap: wrap; padding: 0 0 var(--spacing-sm); }
 .current-period { display: flex; align-items: center; gap: var(--spacing-sm); padding: var(--spacing-xs) var(--spacing-md); background: var(--color-background); border-bottom: 1px solid var(--color-border); font-size: var(--text-md); }
 .period-label { color: var(--color-text-muted); }
 .period-value { color: var(--color-primary); font-weight: 500; }
@@ -78,4 +78,31 @@ ngx-charts-bar-vertical, ngx-charts-bar-vertical-2d, ngx-charts-line-chart { dis
   ::ng-deep .legend-label { font-size: var(--text-xs); margin: var(--space-05) var(--spacing-xs); }
   ::ng-deep .tick text { font-size: var(--text-2xs); }
   ::ng-deep .axis-label { font-size: var(--text-xs); }
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-2);
+}
+
+.progress {
+  height: 4px;
+  margin: var(--space-2) 0;
+}
+
+.filters .station-select-field,
+.filters .group-select-field {
+  flex: 0 0 220px;
+  width: 220px;
+}
+
+@media (max-width: 600px) {
+  .filters .station-select-field,
+  .filters .group-select-field {
+    flex: 1 1 100%;
+    width: 100%;
+  }
 }

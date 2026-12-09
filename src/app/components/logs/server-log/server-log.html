@@ -1,0 +1,33 @@
+<gk-page-header [title]="titleKey() | translate">
+  <button matButton="outlined" type="button" (click)="exportCsv()" [disabled]="!rows().length">
+    <gk-icon name="download" [size]="18" />
+    {{ 'logs.exportCsv' | translate }}
+  </button>
+</gk-page-header>
+
+<div class="filters">
+  <gk-date-range [(start)]="from" [(end)]="to" [label]="'availability.period' | translate" />
+  <mat-form-field class="search">
+    <mat-label>{{ 'common.filter' | translate }}</mat-label>
+    <gk-icon matPrefix name="search" [size]="18" />
+    <input matInput [ngModel]="query()" (ngModelChange)="query.set($event)" />
+  </mat-form-field>
+  <span class="count">{{ 'logs.count' | translate: { count: rows().length } }}</span>
+</div>
+
+<div class="progress">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>
+
+<section class="card card-flush">
+  <gk-table [rows]="rows()" [columns]="columns()" [trackBy]="track" [compact]="true" [loading]="loading()" [emptyText]="'logs.empty' | translate">
+    <ng-template gkCell="time" let-row><span class="mono nowrap">{{ time(row.time) | gkDate: 'time-seconds' }}</span> <span class="day">{{ time(row.time) | gkDate: 'day-month' }}</span></ng-template>
+    <ng-template gkCell="level" let-row>
+      <gk-badge [status]="level(row.level).status">{{ level(row.level).key | translate }}</gk-badge>
+    </ng-template>
+    <ng-template gkCell="category" let-row><span class="mono">{{ row.category || '—' }}</span></ng-template>
+    <ng-template gkCell="text" let-row><span class="text" [class.fault]="row.level === '!'">{{ row.text }}</span></ng-template>
+  </gk-table>
+</section>

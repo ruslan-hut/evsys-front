@@ -1,157 +1,45 @@
-/* ===========================================
-   Users Component Styles
-   =========================================== */
-
-.users-container {
-  padding: var(--spacing-sm);
-}
-
-/* Filter Input */
-.filter-container {
+.filters {
   display: flex;
+  align-items: center;
+  gap: var(--space-3);
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-sm);
-  margin-bottom: var(--spacing-sm);
 }
 
-.filter-field {
-  flex: 1;
-  min-width: 200px;
+.search {
+  width: 320px;
 }
 
-.add-button {
-  white-space: nowrap;
+.search gk-icon {
+  margin: 0 var(--space-2);
+  color: var(--color-text-secondary);
 }
 
-@media (min-width: 600px) {
-  .users-container {
-    padding: var(--spacing-md);
-  }
-
-  .filter-field {
-    flex: 0 0 auto;
-    min-width: 300px;
-  }
-}
-
-/* ===========================================
-   Desktop Table Styles
-   =========================================== */
-table {
-  width: 100%;
-}
-
-td, th {
-  white-space: nowrap;
-}
-
-td:last-child, th:last-child {
-  white-space: normal;
-}
-
-/* ===========================================
-   Mobile Expandable Panel Layout
-   =========================================== */
-.user-accordion {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-05);
-}
-
-.user-panel {
-  margin: 0 !important;
-}
-
-.user-panel-title {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
-.user-username {
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-accent);
-}
-
-.user-role-badge {
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  background-color: var(--color-role-default);
-  color: white;
-  padding: var(--space-05) var(--spacing-sm);
-  border-radius: var(--radius-sm);
-}
-
-.user-role-badge.admin {
-  background-color: var(--color-role-admin);
-}
-
-.user-role-badge.operator {
-  background-color: var(--color-role-operator);
-}
-
-.user-panel-description {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  justify-content: flex-end;
-}
-
-.user-details {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-  padding-top: var(--spacing-sm);
-}
-
-.user-detail-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.user-detail-label {
+.count {
+  color: var(--color-text-secondary);
   font-size: var(--text-sm);
-  color: var(--color-text-muted);
 }
 
-.user-detail-value {
-  font-size: var(--text-md);
-  color: var(--color-text-primary);
-  font-weight: 500;
+.progress {
+  height: 4px;
+  margin: var(--space-2) 0;
 }
 
-.user-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--spacing-xs);
-  margin-top: var(--spacing-sm);
-  padding-top: var(--spacing-sm);
-  border-top: 1px solid var(--color-border);
+.sub {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
 }
 
-.no-data {
-  text-align: center;
-  padding: var(--spacing-lg);
-  color: var(--color-text-muted);
-  font-style: italic;
+a gk-icon {
+  margin-right: var(--space-1);
 }
 
-/* Paginator adjustments for mobile */
-@media (max-width: 599px) {
-  ::ng-deep .mat-mdc-paginator-container {
-    padding: var(--spacing-xs) !important;
-    flex-wrap: wrap;
-    justify-content: center;
+@media (max-width: 600px) {
+  .search {
+    width: 100%;
   }
+}
 
-  ::ng-deep .mat-mdc-paginator-page-size {
-    margin-right: 0 !important;
-  }
-
-  ::ng-deep .mat-mdc-paginator-range-label {
-    margin: 0 var(--spacing-sm) !important;
-  }
+.mono + gk-badge {
+  margin-left: var(--space-2);
 }

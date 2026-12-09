@@ -1,7 +1,10 @@
 .tag-edit-container {
   max-width: 600px;
-  margin: var(--spacing-md) auto;
-  padding: 0 var(--spacing-md);
+}
+
+.progress {
+  height: 4px;
+  margin-bottom: var(--space-2);
 }
 
 .title-with-action {

@@ -1,140 +1,46 @@
-@if (!isOnline) {
-  <div><mat-progress-bar mode="buffer" /></div>
-} @else {
-  @if (loading) {
-    <div>
-      <mat-progress-bar mode="indeterminate" />
-    </div>
-  }
-}
+<gk-page-header
+  [title]="'nav.ocppLog' | translate"
+  [subtitle]="scope.id() ? scope.nameOf(scope.id()) : ('shell.allLocations' | translate)"
+>
+  <gk-badge gkPageMeta [status]="online() ? 'ok' : 'offline'" [dot]="true">
+    {{ (online() ? 'logs.live' : 'logs.disconnected') | translate }}
+  </gk-badge>
+  <button matButton="outlined" type="button" (click)="exportCsv()" [disabled]="!rows().length">
+    <gk-icon name="download" [size]="18" />
+    {{ 'logs.exportCsv' | translate }}
+  </button>
+</gk-page-header>
 
-<div class="log-container">
-  <!-- Filters -->
-  <div class="filter-container">
-    <mat-form-field appearance="outline" class="date-range-field">
-      <mat-label>Period</mat-label>
-      <mat-date-range-input [rangePicker]="logPicker">
-        <input matStartDate [(ngModel)]="startDate" placeholder="Start">
-        <input matEndDate [(ngModel)]="endDate" placeholder="End">
-      </mat-date-range-input>
-      <mat-datepicker-toggle matSuffix [for]="logPicker" />
-      <button mat-icon-button matSuffix [matMenuTriggerFor]="rangeMenu" aria-label="Select predefined range">
-        <mat-icon>keyboard_arrow_down</mat-icon>
-      </button>
-      <mat-menu #rangeMenu="matMenu">
-        @for (range of predefinedRanges; track range.label) {
-          <button mat-menu-item (click)="setRange(range.range)">{{ range.label }}</button>
-        }
-      </mat-menu>
-      <mat-date-range-picker #logPicker />
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="charger-field">
-      <mat-label>Charge point</mat-label>
-      <mat-select [(value)]="chargePointFilter">
-        <mat-option value="">All</mat-option>
-        @for (cp of chargePoints; track cp.charge_point_id) {
-          <mat-option [value]="cp.charge_point_id">{{ cp.title || cp.charge_point_id }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="filter-field">
-      <mat-label>Filter</mat-label>
-      <input matInput placeholder="search..." [(ngModel)]="filter" name="filter" (ngModelChange)="applyFilter($event)"/>
-      @if (filter) {
-        <button matSuffix mat-icon-button class="filter-clear-btn" aria-label="Clear" (click)="applyFilter('')">
-          <mat-icon>close</mat-icon>
-        </button>
+<div class="filters">
+  <gk-date-range [(start)]="from" [(end)]="to" [label]="'availability.period' | translate" />
+  <mat-form-field class="charger">
+    <mat-label>{{ 'logs.chargePoint' | translate }}</mat-label>
+    <mat-select [value]="chargePoint()" (valueChange)="chargePoint.set($event)">
+      <mat-option value="">{{ 'logs.allChargePoints' | translate }}</mat-option>
+      @for (cp of chargePoints(); track cp.charge_point_id) {
+        <mat-option [value]="cp.charge_point_id">{{ cp.title || cp.charge_point_id }}</mat-option>
       }
-    </mat-form-field>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field class="search">
+    <mat-label>{{ 'common.filter' | translate }}</mat-label>
+    <gk-icon matPrefix name="search" [size]="18" />
+    <input matInput [ngModel]="query()" (ngModelChange)="query.set($event)" />
+  </mat-form-field>
+  <span class="count">{{ 'logs.count' | translate: { count: rows().length } }}</span>
+</div>
 
-    <div class="filter-actions">
-      <button mat-raised-button color="primary" (click)="applyFilters()">
-        <mat-icon>search</mat-icon>
-        Search
-      </button>
-      <button mat-button (click)="clearFilters()" [disabled]="!hasAdvancedFilters()">
-        <mat-icon>clear</mat-icon>
-        Clear
-      </button>
-      <button mat-stroked-button (click)="exportCsv()" [disabled]="dataSource.filteredData.length === 0">
-        <mat-icon>download</mat-icon>
-        Export CSV
-      </button>
-    </div>
-  </div>
-
-  <!-- Mobile Card Layout -->
-  @if (isMobile$ | async) {
-    <div class="log-cards">
-      @for (row of paginatedData; track row.time) {
-        <mat-card class="log-card">
-          <mat-card-content class="log-card-content">
-            <div class="log-card-header">
-              <span class="log-time">{{ formatTimeShort(row.time) }}</span>
-              <span class="log-date">{{ formatDateShort(row.time) }}</span>
-            </div>
-            <div class="log-card-meta">
-              <span class="log-feature" [class.log-feature-error]="isErrorMessage(row.text)">{{ row.feature }}</span>
-              @if (row.id) {
-                <span class="log-id">{{ row.id }}</span>
-              }
-            </div>
-            <div class="log-card-text">{{ row.text }}</div>
-          </mat-card-content>
-        </mat-card>
-      } @empty {
-        @if (filter) {
-          <div class="no-data">No records matching '{{ filter }}'</div>
-        } @else {
-          <div class="no-data">No log entries</div>
-        }
-      }
-    </div>
-
-    <!-- Mobile Paginator -->
-    <mat-paginator #logDataPaginator
-      [pageSizeOptions]="[10, 25, 50]"
-      [showFirstLastButtons]="false"
-      aria-label="Select page of log entries" />
-  } @else {
-    <!-- Desktop Table Layout -->
-    <div class="mat-elevation-z8">
-      <div class="table-responsive">
-        <table mat-table matSort [dataSource]="dataSource">
-          <ng-container matColumnDef="time">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Time</th>
-            <td mat-cell *matCellDef="let row">{{ formatTime(row.time) }}</td>
-          </ng-container>
-          <ng-container matColumnDef="feature">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Feature</th>
-            <td mat-cell *matCellDef="let row">{{ row.feature }}</td>
-          </ng-container>
-          <ng-container matColumnDef="id">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Point ID</th>
-            <td mat-cell *matCellDef="let row">{{ row.id }}</td>
-          </ng-container>
-          <ng-container matColumnDef="text">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Event</th>
-            <td mat-cell *matCellDef="let row">{{ row.text }}</td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="displayedColumn"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumn"></tr>
-
-          <tr *matNoDataRow>
-            @if (filter) {
-              <td class="mat-cell" colspan="4">No records with data '{{ filter }}'</td>
-            }
-          </tr>
-        </table>
-      </div>
-
-      <mat-paginator #logDataPaginator
-        [pageSizeOptions]="[10, 50, 100]"
-        [showFirstLastButtons]="true"
-        aria-label="Select page of log entries" />
-    </div>
+<div class="progress">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
   }
 </div>
+
+<section class="card card-flush">
+  <gk-table [rows]="rows()" [columns]="columns()" [trackBy]="track" [compact]="true" [loading]="loading()" [emptyText]="'logs.empty' | translate">
+    <ng-template gkCell="time" let-row><span class="mono nowrap">{{ time(row.time) | gkDate: 'time-seconds' }}</span> <span class="day">{{ time(row.time) | gkDate: 'day-month' }}</span></ng-template>
+    <ng-template gkCell="feature" let-row><span class="mono" [class.fault]="fault(row.text)">{{ row.feature }}</span></ng-template>
+    <ng-template gkCell="id" let-row><span class="mono">{{ row.id || '—' }}</span></ng-template>
+    <ng-template gkCell="text" let-row><span class="text" [class.fault]="fault(row.text)">{{ row.text }}</span></ng-template>
+  </gk-table>
+</section>

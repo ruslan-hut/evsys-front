@@ -13,6 +13,7 @@ import { getToday } from '../helpers/date-ranges';
 import { DateRange as DateRangeField, fromISODate, toISODate } from '../kit/date-range';
 import { Cell, Table, TableColumn } from '../kit/table';
 import { DatePipe } from '../kit/pipes';
+import { logTime } from '../components/logs/log-time';
 import { Icon } from '../kit/icon';
 import { StationContext } from './station-context';
 
@@ -37,7 +38,7 @@ import { StationContext } from './station-context';
     </div>
     <section class="card card-flush">
       <gk-table [rows]="visible()" [columns]="columns()" [compact]="true" [loading]="loading()">
-        <ng-template gkCell="time" let-row><span class="mono nowrap">{{ row.time | gkDate: 'datetime' }}</span></ng-template>
+        <ng-template gkCell="time" let-row><span class="mono nowrap">{{ time(row.time) | gkDate: 'datetime' }}</span></ng-template>
         <ng-template gkCell="feature" let-row><span class="mono">{{ row.feature }}</span></ng-template>
         <ng-template gkCell="text" let-row><span class="text">{{ row.text }}</span></ng-template>
       </gk-table>
@@ -79,6 +80,8 @@ export class StationLog {
   readonly query = signal('');
   readonly rows = signal<Message[]>([]);
   readonly loading = signal(false);
+
+  protected readonly time = logTime;
 
   readonly visible = computed(() => {
     const q = this.query().trim().toLowerCase();

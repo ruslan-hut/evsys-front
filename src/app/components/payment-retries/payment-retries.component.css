@@ -1,27 +1,10 @@
-.retries-container {
-  padding: var(--spacing-md);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-  max-width: 1100px;
-  margin: 0 auto;
+.progress {
+  height: 4px;
+  margin-bottom: var(--space-2);
 }
 
-.retries-header-card {
-  width: 100%;
-}
-
-.retries-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-}
-
-.retries-error {
-  color: var(--color-error);
-  font-family: monospace;
-  font-size: 0.85rem;
+.error {
+  color: var(--status-fault);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
 }

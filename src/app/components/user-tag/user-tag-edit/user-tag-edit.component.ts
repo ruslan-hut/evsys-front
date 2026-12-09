@@ -9,7 +9,7 @@ import {UserTagService} from '../../../service/user-tag.service';
 import {ErrorService} from '../../../service/error.service';
 import {UserTag} from '../../../models/user-tag';
 
-import {MatCard, MatCardActions, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle} from '@angular/material/card';
+import {MatCard, MatCardActions, MatCardContent, MatCardFooter} from '@angular/material/card';
 import {MatError, MatFormField, MatHint, MatLabel} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {MatButton, MatIconButton} from '@angular/material/button';
@@ -19,14 +19,20 @@ import {MatIcon} from '@angular/material/icon';
 import {Clipboard} from '@angular/cdk/clipboard';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 
+import { PageHeader } from '../../../kit/page-header';
+import { Icon } from '../../../kit/icon';
+import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-user-tag-edit',
   templateUrl: './user-tag-edit.component.html',
   styleUrls: ['./user-tag-edit.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PageHeader,
+    Icon,
+    RouterLink,
     ReactiveFormsModule,
-    MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatCardActions, MatCardFooter,
+    MatCard, MatCardContent, MatCardActions, MatCardFooter,
     MatFormField, MatLabel, MatError,
     MatInput,
     MatButton, MatIconButton,

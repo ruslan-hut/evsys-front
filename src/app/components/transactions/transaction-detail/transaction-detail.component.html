@@ -1,39 +1,35 @@
-@if (loading) {
-  <div><mat-progress-bar mode="indeterminate" /></div>
-}
+<button type="button" class="back" (click)="goBack()">
+  <gk-icon name="arrow_back" [size]="16" />
+  {{ 'transactionDetail.back' | translate }}
+</button>
+
+<gk-page-header
+  [title]="transaction ? ('transactionDetail.title' | translate: { id: transaction.transaction_id }) : ('nav.transactions' | translate)"
+  [subtitle]="transaction ? transaction.charge_point_id + ' · ' + transaction.connector_id : ''"
+>
+  @if (transaction) {
+    <button mat-icon-button (click)="savePdf()" [disabled]="savingPdf"
+            [matTooltip]="'transactionDetail.pdf.action' | translate"
+            [attr.aria-label]="'transactionDetail.pdf.action' | translate">
+      <mat-icon>picture_as_pdf</mat-icon>
+    </button>
+    <button mat-icon-button (click)="sendEmail()" [disabled]="sendingEmail"
+            [matTooltip]="'transactionDetail.email.action' | translate"
+            [attr.aria-label]="'transactionDetail.email.action' | translate">
+      <mat-icon>email</mat-icon>
+    </button>
+  }
+</gk-page-header>
+
+<div class="progress">
+  @if (loading) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>
 
 <div class="transaction-detail-container">
-  <div class="header-actions">
-    <button mat-icon-button (click)="goBack()"
-            [matTooltip]="'transactionDetail.back' | translate"
-            [attr.aria-label]="'transactionDetail.goBack' | translate">
-      <mat-icon>arrow_back</mat-icon>
-    </button>
-
-    @if (transaction) {
-      <div class="header-actions-end">
-        <button mat-icon-button (click)="savePdf()" [disabled]="savingPdf"
-                [matTooltip]="'transactionDetail.pdf.action' | translate"
-                [attr.aria-label]="'transactionDetail.pdf.action' | translate">
-          <mat-icon>picture_as_pdf</mat-icon>
-        </button>
-
-        <button mat-icon-button (click)="sendEmail()" [disabled]="sendingEmail"
-                [matTooltip]="'transactionDetail.email.action' | translate"
-                [attr.aria-label]="'transactionDetail.email.action' | translate">
-          <mat-icon>email</mat-icon>
-        </button>
-      </div>
-    }
-  </div>
-
   @if (transaction) {
     <mat-card class="detail-card">
-      <mat-card-header>
-        <mat-card-title>
-          {{ 'transactionDetail.title' | translate:{ id: transaction.transaction_id } }}
-        </mat-card-title>
-      </mat-card-header>
 
       <mat-card-content>
         <div class="detail-grid">

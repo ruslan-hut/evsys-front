@@ -1,35 +1,25 @@
 import {
-  Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject, DestroyRef
+  Component, ChangeDetectionStrategy, ChangeDetectorRef, inject, DestroyRef, computed, signal
 } from '@angular/core';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {takeUntilDestroyed, toObservable} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {DatePipe, DecimalPipe} from '@angular/common';
-import {of} from 'rxjs';
-import {catchError} from 'rxjs/operators';
+import {Subscription, debounceTime} from 'rxjs';
 
 import {MatCard, MatCardContent} from '@angular/material/card';
 import {MatProgressBar} from '@angular/material/progress-bar';
-import {MatButton, MatIconButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
-import {MatFormField, MatLabel, MatSuffix, MatHint} from '@angular/material/form-field';
-import {
-  MatDateRangeInput, MatStartDate, MatEndDate, MatDatepickerToggle, MatDateRangePicker
-} from '@angular/material/datepicker';
-import {MatSelect} from '@angular/material/select';
-import {MatOption} from '@angular/material/core';
-import {MatMenuTrigger, MatMenu, MatMenuItem} from '@angular/material/menu';
 import {MatSlideToggle} from '@angular/material/slide-toggle';
 import {MatTooltip} from '@angular/material/tooltip';
 import {MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle} from '@angular/material/expansion';
 import {TranslatePipe} from '@ngx-translate/core';
 
 import {StatsService} from '../../../service/stats.service';
-import {ChargepointService} from '../../../service/chargepoint.service';
 import {SiteConcurrency, ConcurrencyLevel} from '../../../models/site-concurrency';
-import {ChargingLocation} from '../../../models/charging-location';
-import {DateRange, getLast7Days, getUptimeRanges} from '../../../helpers/date-ranges';
-
-const ALL_LOCATIONS = '';
+import {getLast7Days} from '../../../helpers/date-ranges';
+import {LocationScope} from '../../../shell/location-scope';
+import {PageHeader} from '../../../kit/page-header';
+import {DateRange as DateRangeField, fromISODate, toISODate} from '../../../kit/date-range';
 
 /** A level with the width it should occupy in the breakdown bar. */
 interface LevelBar extends ConcurrencyLevel {
@@ -52,27 +42,23 @@ interface SiteRow {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule, DatePipe, DecimalPipe,
-    MatCard, MatCardContent, MatProgressBar, MatButton, MatIconButton, MatIcon,
-    MatFormField, MatLabel, MatSuffix, MatHint,
-    MatDateRangeInput, MatStartDate, MatEndDate, MatDatepickerToggle, MatDateRangePicker,
-    MatSelect, MatOption, MatMenuTrigger, MatMenu, MatMenuItem,
+    MatCard, MatCardContent, MatProgressBar, MatIcon, PageHeader, DateRangeField,
     MatSlideToggle, MatTooltip,
     MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle,
     TranslatePipe
   ]
 })
-export class SiteConcurrencyComponent implements OnInit {
+export class SiteConcurrencyComponent {
   private readonly statsService = inject(StatsService);
-  private readonly chargePointService = inject(ChargepointService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly allLocations = ALL_LOCATIONS;
+  protected readonly scope = inject(LocationScope);
   loading = false;
 
-  startDate: Date = new Date();
-  endDate: Date = new Date();
-  selectedLocation = ALL_LOCATIONS;
+  readonly from = signal(toISODate(getLast7Days().start));
+  readonly to = signal(toISODate(getLast7Days().end));
+  private request?: Subscription;
 
   /**
    * Off lists only the stretches where sessions overlapped, which is what the
@@ -81,37 +67,27 @@ export class SiteConcurrencyComponent implements OnInit {
    */
   wholeTimeline = false;
 
-  locations: ChargingLocation[] = [];
   rows: SiteRow[] = [];
 
-  predefinedRanges = getUptimeRanges();
-
-  ngOnInit(): void {
-    this.setRange(getLast7Days());
-    this.loadLocations();
-    this.loadData();
-  }
-
-  /**
-   * Location names for the filter. A failure here must not blank the report,
-   * which falls back to the location id it already carries.
-   */
-  private loadLocations(): void {
-    this.chargePointService.getLocations()
-      .pipe(catchError(() => of([])), takeUntilDestroyed(this.destroyRef))
-      .subscribe(locations => {
-        this.locations = locations;
-        this.cdr.markForCheck();
-      });
+  constructor() {
+    const query = computed(() => ({ from: this.from(), to: this.to(), loc: this.scope.id() }));
+    toObservable(query)
+      .pipe(debounceTime(150), takeUntilDestroyed())
+      .subscribe(() => this.loadData());
   }
 
   loadData(): void {
+    const from = fromISODate(this.from());
+    const to = fromISODate(this.to());
+    if (!from || !to) return;
     this.loading = true;
-    this.statsService
+    this.cdr.markForCheck();
+    this.request?.unsubscribe();
+    this.request = this.statsService
       .getConcurrencyReport(
-        this.startDate,
-        this.endDate,
-        this.selectedLocation || undefined,
+        from,
+        to,
+        this.scope.id() || undefined,
         this.wholeTimeline ? 1 : undefined
       )
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -137,11 +113,6 @@ export class SiteConcurrencyComponent implements OnInit {
       bars: levels.map(l => ({...l, percent: total > 0 ? (100 * l.seconds) / total : 0})),
       overlapPercent: total > 0 ? (100 * site.overlap_seconds) / total : 0
     };
-  }
-
-  setRange(range: DateRange): void {
-    this.startDate = range.start;
-    this.endDate = range.end;
   }
 
   onFilterChange(): void {

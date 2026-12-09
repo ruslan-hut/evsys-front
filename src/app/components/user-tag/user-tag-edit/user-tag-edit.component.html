@@ -1,22 +1,24 @@
-@if (loading) {
-  <mat-progress-bar mode="indeterminate" />
-}
+<a class="back" routerLink="/user-tags">
+  <gk-icon name="arrow_back" [size]="16" />
+  {{ 'nav.rfid' | translate }}
+</a>
+
+<gk-page-header [title]="isEditMode ? ('userTagEdit.editTag' | translate: { tag: idTag }) : ('userTagEdit.newTag' | translate)">
+  @if (isEditMode) {
+    <button mat-icon-button (click)="copyIdTag()" [attr.aria-label]="'userTagEdit.copyId' | translate">
+      <mat-icon>content_copy</mat-icon>
+    </button>
+  }
+</gk-page-header>
+
+<div class="progress">
+  @if (loading) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>
 
 <div class="tag-edit-container">
   <mat-card>
-    <mat-card-header>
-      <mat-card-title class="title-with-action">
-        @if (isEditMode) {
-          <span>{{ 'userTagEdit.editTag' | translate:{ tag: idTag } }}</span>
-          <button mat-icon-button (click)="copyIdTag()" [attr.aria-label]="'userTagEdit.copyId' | translate" class="copy-button">
-            <mat-icon>content_copy</mat-icon>
-          </button>
-        } @else {
-          {{ 'userTagEdit.newTag' | translate }}
-        }
-      </mat-card-title>
-    </mat-card-header>
-
     <mat-card-content>
       <form [formGroup]="form" (ngSubmit)="onSubmit()" class="tag-form">
         @if (!isEditMode) {

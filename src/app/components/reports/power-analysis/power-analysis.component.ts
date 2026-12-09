@@ -1,22 +1,21 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject, DestroyRef } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef, inject, DestroyRef, computed, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { Subscription, debounceTime } from 'rxjs';
 import { Router } from '@angular/router';
 
 import { FormsModule } from '@angular/forms';
-import { DecimalPipe, DatePipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
+import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription } from '@angular/material/expansion';
 
 import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
 import { MatProgressBar } from '@angular/material/progress-bar';
-import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { MatFormField, MatLabel, MatSuffix, MatHint } from '@angular/material/form-field';
-import { MatDateRangeInput, MatStartDate, MatEndDate, MatDatepickerToggle, MatDateRangePicker } from '@angular/material/datepicker';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatSelect } from '@angular/material/select';
 import { MatOption } from '@angular/material/core';
-import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
 import { MatButtonToggleGroup, MatButtonToggle } from '@angular/material/button-toggle';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
-import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription } from '@angular/material/expansion';
 import {
   MatTable,
   MatColumnDef,
@@ -39,7 +38,10 @@ import { StatsService } from '../../../service/stats.service';
 import { ChargepointService } from '../../../service/chargepoint.service';
 import { PowerGroupBy, PowerStats } from '../../../models/power-stats';
 import { Group } from '../../../models/group';
-import { DateRange, getLast7Days, getPowerRanges } from '../../../helpers/date-ranges';
+import { getLast7Days } from '../../../helpers/date-ranges';
+import { LocationScope } from '../../../shell/location-scope';
+import { PageHeader } from '../../../kit/page-header';
+import { DateRange as DateRangeField, fromISODate, toISODate } from '../../../kit/date-range';
 
 interface ChartDataPoint {
   name: string;
@@ -64,36 +66,24 @@ type TimelineBucket = Extract<PowerGroupBy, 'hour' | 'day'>;
   imports: [
     FormsModule,
     DecimalPipe,
-    DatePipe,
+    MatExpansionPanel,
+    MatExpansionPanelHeader,
+    MatExpansionPanelTitle,
+    MatExpansionPanelDescription,
     MatCard,
     MatCardContent,
     MatCardHeader,
     MatCardTitle,
     MatProgressBar,
-    MatButton,
     MatIconButton,
     MatIcon,
     MatFormField,
     MatLabel,
-    MatSuffix,
-    MatHint,
-    MatDateRangeInput,
-    MatStartDate,
-    MatEndDate,
-    MatDatepickerToggle,
-    MatDateRangePicker,
     MatSelect,
     MatOption,
-    MatMenuTrigger,
-    MatMenu,
-    MatMenuItem,
     MatButtonToggleGroup,
     MatButtonToggle,
     MatPaginator,
-    MatExpansionPanel,
-    MatExpansionPanelHeader,
-    MatExpansionPanelTitle,
-    MatExpansionPanelDescription,
     MatTable,
     MatColumnDef,
     MatHeaderCellDef,
@@ -108,31 +98,37 @@ type TimelineBucket = Extract<PowerGroupBy, 'hour' | 'day'>;
     MatSort,
     MatSortHeader,
     NgxChartsModule,
-    TranslatePipe
+    TranslatePipe,
+    PageHeader,
+    DateRangeField
   ]
 })
-export class PowerAnalysisComponent implements OnInit {
+export class PowerAnalysisComponent {
   private readonly statsService = inject(StatsService);
   private readonly chargepointService = inject(ChargepointService);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly scope = inject(LocationScope);
 
   rows: PowerStats[] = [];
   loading = false;
 
-  startDate: Date = new Date();
-  endDate: Date = new Date();
+  readonly from = signal(toISODate(getLast7Days().start));
+  readonly to = signal(toISODate(getLast7Days().end));
   selectedStation = '';
   selectedGroup = '';
   view: PowerView = 'timeline';
   bucket: TimelineBucket = 'hour';
 
-  chargePoints: { id: string; title: string }[] = [];
+  private readonly allChargePoints = signal<{ id: string; title: string }[]>([]);
+  readonly chargePoints = computed(() => {
+    const ids = this.scope.chargePointIds();
+    return this.allChargePoints().filter(cp => !ids || ids.has(cp.id));
+  });
+  private request?: Subscription;
   groups: Group[] = this.statsService.getGroups();
-
-  predefinedRanges = getPowerRanges();
 
   energyChart: ChartDataPoint[] = [];
   loadChart: ChartSeries[] = [];
@@ -177,10 +173,26 @@ export class PowerAnalysisComponent implements OnInit {
     domain: ['#3f51b5']
   };
 
-  ngOnInit(): void {
-    this.setRange(getLast7Days());
+  constructor() {
     this.loadChargePoints();
-    this.loadData();
+    const query = computed(() => ({ from: this.from(), to: this.to(), loc: this.scope.id() }));
+    toObservable(query)
+      .pipe(debounceTime(150), takeUntilDestroyed())
+      .subscribe(() => {
+        // A station from another location would match nothing.
+        if (this.selectedStation && !this.chargePoints().some(cp => cp.id === this.selectedStation)) {
+          this.selectedStation = '';
+        }
+        this.loadData();
+      });
+  }
+
+  get startDate(): Date {
+    return fromISODate(this.from()) ?? new Date();
+  }
+
+  get endDate(): Date {
+    return fromISODate(this.to()) ?? new Date();
   }
 
   private loadChargePoints(): void {
@@ -188,7 +200,7 @@ export class PowerAnalysisComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: points => {
-          this.chargePoints = points.map(p => ({ id: p.charge_point_id || '', title: p.title || p.charge_point_id || '' }));
+          this.allChargePoints.set(points.map(p => ({ id: p.charge_point_id || '', title: p.title || p.charge_point_id || '' })));
           this.cdr.markForCheck();
         }
       });
@@ -196,14 +208,17 @@ export class PowerAnalysisComponent implements OnInit {
 
   loadData(): void {
     this.loading = true;
+    this.cdr.markForCheck();
     const groupBy: PowerGroupBy = this.view === 'timeline' ? this.bucket : this.view;
 
-    this.statsService.getPowerReport(
+    this.request?.unsubscribe();
+    this.request = this.statsService.getPowerReport(
       this.startDate,
       this.endDate,
       groupBy,
       this.selectedStation || undefined,
-      this.selectedGroup || undefined
+      this.selectedGroup || undefined,
+      this.scope.id()
     )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -414,11 +429,6 @@ export class PowerAnalysisComponent implements OnInit {
     const hours = Math.floor(minutes / 60);
     const remainingMinutes = minutes % 60;
     return remainingMinutes > 0 ? `${hours}h ${remainingMinutes}m` : `${hours}h`;
-  }
-
-  setRange(range: DateRange): void {
-    this.startDate = range.start;
-    this.endDate = range.end;
   }
 
   onViewChange(): void {

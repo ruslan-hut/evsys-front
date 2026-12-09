@@ -21,6 +21,8 @@ import {Group} from '../../models/group';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 
 import {RowAction, RowActionsComponent} from '../ui/row-actions/row-actions.component';
+import {PageHeader} from '../../kit/page-header';
+import {Icon} from '../../kit/icon';
 
 /**
  * Mail reports, one entry per address: an admin looks for a person and sees
@@ -40,7 +42,7 @@ import {RowAction, RowActionsComponent} from '../ui/row-actions/row-actions.comp
     MatSlideToggle, MatButton, MatIcon,
     MatCard, MatCardContent, MatCardHeader, MatCardTitle,
     MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription,
-    TranslatePipe,
+    TranslatePipe, PageHeader, Icon,
   ],
 })
 export class MailSubscriptionsComponent implements OnInit {

@@ -1,16 +1,11 @@
+<gk-page-header
+  [title]="'nav.smartCharging' | translate"
+  [subtitle]="scope.id() ? scope.nameOf(scope.id()) : ('shell.allLocations' | translate)"
+/>
+
 <mat-card>
   <mat-card-content>
     <div class="toolbar">
-      <mat-form-field appearance="outline" class="location-filter">
-        <mat-label>{{ 'smartCharging.location' | translate }}</mat-label>
-        <mat-select [value]="selectedLocation" (valueChange)="onLocationChange($event)">
-          <mat-option [value]="allLocations">{{ 'smartCharging.allLocations' | translate }}</mat-option>
-          @for (loc of locations; track loc.id) {
-            <mat-option [value]="loc.id">{{ loc.name || loc.id }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-
       <div class="summary">
         <span class="summary-item summary-enforced">
           <mat-icon>check_circle</mat-icon> {{ enforcedCount }}
@@ -23,9 +18,6 @@
         </span>
       </div>
 
-      <button mat-icon-button (click)="refresh()" [matTooltip]="'smartCharging.refresh' | translate">
-        <mat-icon>refresh</mat-icon>
-      </button>
     </div>
 
     @if (loading) {

@@ -1,5 +1,4 @@
 import { Injectable, inject } from '@angular/core';
-import { SortDirection } from '@angular/material/sort';
 
 import { AccountService } from './account.service';
 import { TransactionListItem } from '../models/transaction-list-item';
@@ -12,22 +11,22 @@ export interface TransactionListState {
    */
   queryKey: string;
 
-  startDate: Date;
-  endDate: Date;
-  usernameFilter: string;
-  idTagFilter: string;
-  chargePointFilter: string;
-  withErrorFilter: boolean;
+  /** The period as YYYY-MM-DD. */
+  from: string;
+  to: string;
+  username: string;
+  idTag: string;
+  chargePoint: string;
+  withError: boolean;
+  /** The location the rows were loaded for; a different one reloads. */
+  location: string;
 
   rows: TransactionListItem[];
-  pageIndex: number;
-  pageSize: number;
-  sortActive: string;
-  sortDirection: SortDirection;
+  page: number;
 }
 
 /**
- * Keeps the transactions list filters, paging and sorting alive while the user
+ * Keeps the transactions list filters, rows and page alive while the user
  * steps into a transaction detail and back. The list component is destroyed on
  * navigation, so the snapshot has to outlive it.
  */

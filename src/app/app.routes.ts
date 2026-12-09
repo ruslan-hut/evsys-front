@@ -21,12 +21,14 @@ export const routes: Routes = [
   },
   {
     path: 'log/backend',
-    loadComponent: () => import('./components/logs/backlog/backlog.component').then(m => m.BacklogComponent),
+    loadComponent: () => import('./components/logs/server-log/server-log').then(m => m.ServerLog),
+    data: { log: 'back' },
     canActivate: [authGuard]
   },
   {
     path: 'log/pay',
-    loadComponent: () => import('./components/logs/paylog/paylog.component').then(m => m.PaylogComponent),
+    loadComponent: () => import('./components/logs/server-log/server-log').then(m => m.ServerLog),
+    data: { log: 'pay' },
     canActivate: [authGuard]
   },
   {
@@ -233,6 +235,7 @@ export const routes: Routes = [
   {
     path: 'payment-retries',
     loadComponent: () => import('./components/payment-retries/payment-retries.component').then(m => m.PaymentRetriesComponent),
-    canActivate: [authGuard]
+    canActivate: [authGuard],
+    data: SCOPED
   },
 ];

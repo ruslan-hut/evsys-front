@@ -2,7 +2,7 @@ import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject} f
 import {DecimalPipe, DatePipe, Location} from '@angular/common';
 import {ActivatedRoute, Router} from '@angular/router';
 
-import {MatCard, MatCardHeader, MatCardTitle, MatCardContent} from '@angular/material/card';
+import {MatCard, MatCardContent} from '@angular/material/card';
 import {MatButton, MatIconButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
 import {MatTooltip} from '@angular/material/tooltip';
@@ -21,6 +21,8 @@ import {PrintService} from '../../../service/print.service';
 import {PaymentRetryService} from '../../../service/payment-retry.service';
 import {TransactionListItem, TransactionMeterValue, PaymentOrder, calculateConsumed} from '../../../models/transaction-list-item';
 import {PaymentRetryItem} from '../../../models/payment-retry';
+import {PageHeader} from '../../../kit/page-header';
+import {Icon} from '../../../kit/icon';
 import {BasicDialogComponent} from '../../dialogs/basic/basic-dialog.component';
 import {
   EmailTransactionDialogComponent,
@@ -44,11 +46,11 @@ interface ChartSeries {
   styleUrls: ['./transaction-detail.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PageHeader,
+    Icon,
     DecimalPipe,
     DatePipe,
     MatCard,
-    MatCardHeader,
-    MatCardTitle,
     MatCardContent,
     MatButton,
     MatIconButton,

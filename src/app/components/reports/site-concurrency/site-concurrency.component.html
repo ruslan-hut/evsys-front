@@ -1,46 +1,19 @@
+<gk-page-header
+  [title]="'nav.siteLoad' | translate"
+  [subtitle]="scope.id() ? scope.nameOf(scope.id()) : ('shell.allLocations' | translate)"
+/>
+
 <mat-card>
   <mat-card-content>
 
     <div class="toolbar">
-      <mat-form-field appearance="outline" class="date-range-field">
-        <mat-label>{{ 'siteConcurrency.dateRange' | translate }}</mat-label>
-        <mat-date-range-input [rangePicker]="picker">
-          <input matStartDate [(ngModel)]="startDate" [placeholder]="'siteConcurrency.start' | translate" />
-          <input matEndDate [(ngModel)]="endDate" [placeholder]="'siteConcurrency.end' | translate" />
-        </mat-date-range-input>
-        <mat-hint>{{ 'siteConcurrency.dateHint' | translate }}</mat-hint>
-        <mat-datepicker-toggle matSuffix [for]="picker" />
-        <button mat-icon-button matSuffix [matMenuTriggerFor]="rangeMenu"
-                [attr.aria-label]="'siteConcurrency.selectRange' | translate">
-          <mat-icon>keyboard_arrow_down</mat-icon>
-        </button>
-        <mat-menu #rangeMenu="matMenu">
-          @for (range of predefinedRanges; track range.label) {
-            <button mat-menu-item (click)="setRange(range.range)">{{ range.label | translate }}</button>
-          }
-        </mat-menu>
-        <mat-date-range-picker #picker />
-      </mat-form-field>
+      <gk-date-range [(start)]="from" [(end)]="to" [label]="'availability.period' | translate" />
 
-      <mat-form-field appearance="outline" class="location-filter">
-        <mat-label>{{ 'siteConcurrency.location' | translate }}</mat-label>
-        <mat-select [(ngModel)]="selectedLocation">
-          <mat-option [value]="allLocations">{{ 'siteConcurrency.allLocations' | translate }}</mat-option>
-          @for (loc of locations; track loc.id) {
-            <mat-option [value]="loc.id">{{ loc.name || loc.id }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-
-      <mat-slide-toggle [(ngModel)]="wholeTimeline"
+      <mat-slide-toggle [(ngModel)]="wholeTimeline" (ngModelChange)="onFilterChange()"
                         [matTooltip]="'siteConcurrency.wholeTimelineHint' | translate">
         {{ 'siteConcurrency.wholeTimeline' | translate }}
       </mat-slide-toggle>
 
-      <button mat-raised-button color="primary" (click)="loadData()" [disabled]="loading">
-        <mat-icon>refresh</mat-icon>
-        {{ 'siteConcurrency.loadData' | translate }}
-      </button>
     </div>
 
     @if (loading) {

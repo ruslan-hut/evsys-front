@@ -166,6 +166,8 @@
     "languageEs": "Español"
   },
   "userProfile": {
+    "title": "Perfil",
+    "noPaymentMethods": "No hay métodos de pago configurados",
     "appearance": "Apariencia",
     "theme": "Tema",
     "startPage": "Página de inicio",
@@ -345,7 +347,9 @@
     "viewDetails": "Ver detalles",
     "hasRetry": "Reintento de pago activo",
     "selectPage": "Seleccionar página de transacciones",
-    "all": "Todas"
+    "all": "Todas",
+    "count": "Transacciones",
+    "totalAmount": "Importe total"
   },
   "paymentRetries": {
     "title": "Cola de reintentos de pago",
@@ -577,6 +581,7 @@
     "filter": "Filtrar",
     "search": "buscar…",
     "clear": "Limpiar",
+    "count": "{{count}} tarjetas",
     "addTag": "Añadir tarjeta",
     "disabled": "Deshabilitada",
     "username": "Usuario:",
@@ -689,6 +694,7 @@
     "title": "Usuarios",
     "filter": "Filtrar",
     "search": "buscar…",
+    "count": "{{count}} usuarios",
     "addUser": "Añadir usuario",
     "headers": {
       "username": "Usuario",
@@ -1410,5 +1416,27 @@
   },
   "stations": {
     "unassigned": "Sin ubicación"
+  },
+  "logs": {
+    "live": "En vivo",
+    "disconnected": "Desconectado",
+    "exportCsv": "Exportar CSV",
+    "chargePoint": "Punto de carga",
+    "allChargePoints": "Todos los puntos de carga",
+    "count": "{{count}} registros",
+    "empty": "No hay registros en este periodo",
+    "levels": {
+      "error": "Error",
+      "warning": "Aviso",
+      "info": "Info"
+    },
+    "columns": {
+      "time": "Hora",
+      "feature": "Mensaje",
+      "chargePoint": "Punto de carga",
+      "text": "Detalles",
+      "level": "Nivel",
+      "category": "Categoría"
+    }
   }
 }

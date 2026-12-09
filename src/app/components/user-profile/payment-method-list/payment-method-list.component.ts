@@ -8,12 +8,16 @@ import {AccountService} from "../../../service/account.service";
 import {MatButton} from "@angular/material/button";
 import { Location } from '@angular/common';
 
+import { PageHeader } from '../../../kit/page-header';
+import { TranslatePipe } from '@ngx-translate/core';
 @Component({
   selector: 'app-payment-method-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     PaymentMethodComponent,
-    MatButton
+    MatButton,
+    PageHeader,
+    TranslatePipe
   ],
   templateUrl: './payment-method-list.component.html',
   styleUrl: './payment-method-list.component.css'
