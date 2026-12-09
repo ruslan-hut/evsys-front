@@ -169,13 +169,13 @@ export const routes: Routes = [
   },
   {
     path: 'analytics/consumption',
-    loadComponent: () => import('./components/dashboard/dashboard.component').then(m => m.DashboardComponent),
+    loadComponent: () => import('./analytics/consumption/consumption').then(m => m.Consumption),
     canActivate: [authGuard],
     data: SCOPED
   },
   {
     path: 'analytics/availability',
-    loadComponent: () => import('./components/reports/station-uptime/station-uptime.component').then(m => m.StationUptimeComponent),
+    loadComponent: () => import('./analytics/availability/availability').then(m => m.Availability),
     canActivate: [authGuard],
     data: SCOPED
   },

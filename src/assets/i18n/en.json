@@ -1266,14 +1266,14 @@
       "month": "Finished in 30 days"
     },
     "energy": "Energy delivered",
-    "perSession": "{{value}} kWh per session",
+    "perSession": "{{value}} per session",
     "errors": "Errors",
     "problemsNow": "{{count}} problems now",
     "noProblems": "No problems now",
     "loadFailed": "Could not load the overview. It will retry automatically.",
     "live": "Live",
     "liveHint": "Refreshes every {{seconds}} s",
-    "peakPeriod": "Peak in period: {{value}} kW",
+    "peakPeriod": "Peak in period: {{value}}",
     "loadTitle": {
       "today": "Load today",
       "week": "Load, last 7 days",
@@ -1330,5 +1330,52 @@
     "justNow": "just now",
     "start": "Start",
     "end": "End"
+  },
+  "consumption": {
+    "export": "Export CSV",
+    "period": "Period",
+    "presets": {
+      "last12": "12 months",
+      "year": "This year",
+      "month": "This month",
+      "previous": "Last month"
+    },
+    "views": {
+      "month": "By month",
+      "user": "By customer",
+      "charger": "By station"
+    },
+    "columns": {
+      "year": "Year",
+      "month": "Month",
+      "customer": "Customer",
+      "station": "Station",
+      "sessions": "Sessions",
+      "energy": "Energy",
+      "average": "Avg per session"
+    }
+  },
+  "availability": {
+    "period": "Period",
+    "onlineNow": "Online now",
+    "offlineNow": "Offline now",
+    "averageUptime": "Average uptime",
+    "online": "Online",
+    "offline": "Offline",
+    "presets": {
+      "today": "Today",
+      "week": "7 days",
+      "month30": "30 days",
+      "calendar": "This month"
+    },
+    "columns": {
+      "station": "Station",
+      "now": "Now",
+      "for": "For",
+      "online": "Online",
+      "offline": "Offline",
+      "uptime": "Uptime",
+      "lastEvent": "Last event"
+    }
   }
 }

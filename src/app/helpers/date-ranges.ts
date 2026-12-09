@@ -69,25 +69,6 @@ export function getLast12Months(): DateRange {
   return { start, end };
 }
 
-export function getStatRanges(): LabeledRange[] {
-  return [
-    { label: 'common.ranges.today', range: getToday() },
-    { label: 'common.ranges.currentMonth', range: getCurrentMonth() },
-    { label: 'common.ranges.previousMonth', range: getPreviousMonth() },
-    { label: 'common.ranges.currentYear', range: getCurrentYear() }
-  ];
-}
-
-export function getDashboardRanges(): LabeledRange[] {
-  return [
-    { label: 'common.ranges.today', range: getToday() },
-    { label: 'common.ranges.currentMonth', range: getCurrentMonth() },
-    { label: 'common.ranges.previousMonth', range: getPreviousMonth() },
-    { label: 'common.ranges.currentYear', range: getCurrentYear() },
-    { label: 'common.ranges.lastYear', range: getLastYear() }
-  ];
-}
-
 export function getTransactionRanges(): LabeledRange[] {
   return [
     { label: 'common.ranges.today', range: getToday() },

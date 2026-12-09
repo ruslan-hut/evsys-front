@@ -1,0 +1,174 @@
+<gk-page-header
+  [title]="'nav.consumption' | translate"
+  [subtitle]="scope.id() ? scope.nameOf(scope.id()) : ('shell.allLocations' | translate)"
+>
+  <button matButton="outlined" type="button" (click)="exportCsv()" [disabled]="exporting()">
+    <gk-icon name="download" />{{ 'consumption.export' | translate }}
+  </button>
+</gk-page-header>
+
+<div class="filters">
+  <gk-date-range [(start)]="from" [(end)]="to" [label]="'consumption.period' | translate" />
+  <gk-segmented [options]="presetOptions()" [value]="preset()" (valueChange)="setPreset($event)" />
+  <gk-segmented [options]="groupOptions()" [value]="group()" (valueChange)="setGroup($event)" [ariaLabel]="'dashboard.group' | translate" />
+  <span class="spacer"></span>
+  <gk-segmented [options]="viewOptions()" [value]="view()" (valueChange)="setView($event)" />
+</div>
+
+<div class="progress">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>
+
+<div class="card kv-strip">
+  <div class="kv">
+    <span class="k">{{ 'dashboard.metrics.totalEnergy' | translate }}</span>
+    <span class="v">{{ summary().energyWh | kwh }}</span>
+  </div>
+  <div class="kv">
+    <span class="k">{{ 'dashboard.metrics.totalSessions' | translate }}</span>
+    <span class="v">{{ summary().sessions | num }}</span>
+  </div>
+  <div class="kv">
+    <span class="k">{{ 'dashboard.metrics.averagePerSession' | translate }}</span>
+    <span class="v">{{ summary().averageWh | kwh }}</span>
+  </div>
+  @if (view() !== 'month') {
+    <div class="kv">
+      <span class="k">{{ (view() === 'user' ? 'dashboard.metrics.users' : 'dashboard.metrics.chargers') | translate }}</span>
+      <span class="v">{{ summary().count | num }}</span>
+    </div>
+  }
+</div>
+
+@switch (view()) {
+  @case ('month') {
+    <div class="charts">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">{{ 'dashboard.charts.monthlyComparison' | translate }}</h2>
+          <mat-slide-toggle [checked]="compare()" (change)="compare.set($event.checked)">
+            {{ 'dashboard.charts.comparePreviousYear' | translate }}
+          </mat-slide-toggle>
+        </div>
+        @if (monthBars().length) {
+          @if (compare()) {
+            <div class="chart-key">
+              <span class="chart-key-item">
+                <span class="chart-key-mark"></span>{{ 'dashboard.charts.currentPeriod' | translate }}
+                @if (comparison().delta !== null) {
+                  <span class="num">{{ comparison().delta! > 0 ? '+' : '' }}{{ comparison().delta | percent: '1.1-1' }}</span>
+                }
+              </span>
+              <span class="chart-key-item">
+                <span class="chart-key-mark is-reference"></span>{{ 'dashboard.charts.previousYear' | translate }}
+              </span>
+            </div>
+          }
+          <div class="chart">
+            <app-bar-line-chart
+              [results]="monthBars()"
+              [lineResults]="comparison().points"
+              [barSeriesName]="'dashboard.charts.currentPeriod' | translate"
+              [lineSeriesName]="'dashboard.charts.previousYear' | translate"
+              [deltaLabel]="'dashboard.charts.difference' | translate"
+              [unit]="'dashboard.charts.kwh' | translate"
+              [xAxis]="true"
+              [yAxis]="true"
+              [showYAxisLabel]="true"
+              [yAxisLabel]="'dashboard.charts.kwh' | translate"
+            />
+          </div>
+        } @else {
+          <gk-empty icon="bar_chart">{{ 'dashboard.noData' | translate }}</gk-empty>
+        }
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">{{ 'dashboard.charts.averageTrend' | translate }}</h2>
+        </div>
+        @if (monthBars().length) {
+          <div class="chart">
+            <ngx-charts-line-chart
+              [results]="monthTrend()"
+              [scheme]="colorScheme"
+              [xAxis]="true"
+              [yAxis]="true"
+              [autoScale]="true"
+              [legend]="true"
+              [legendPosition]="legendPosition"
+              [legendTitle]="''"
+            />
+          </div>
+        } @else {
+          <gk-empty icon="show_chart">{{ 'dashboard.noData' | translate }}</gk-empty>
+        }
+      </section>
+    </div>
+
+    <section class="card card-flush">
+      <gk-table [rows]="monthRows()" [columns]="monthColumns()" [loading]="loading()">
+        <ng-template gkCell="count" let-row>{{ row.count | num }}</ng-template>
+        <ng-template gkCell="total" let-row>{{ row.total / 1000 | num: 1 }}</ng-template>
+        <ng-template gkCell="average" let-row>{{ row.average / 1000 | num: 1 }}</ng-template>
+      </gk-table>
+    </section>
+  }
+  @default {
+    <div class="charts">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            {{ (view() === 'user' ? 'dashboard.charts.topUsers' : 'dashboard.charts.topChargers') | translate }}
+          </h2>
+        </div>
+        @if (topBars().length) {
+          <div class="chart">
+            <ngx-charts-bar-horizontal
+              [results]="topBars()"
+              [scheme]="colorScheme"
+              [xAxis]="true"
+              [yAxis]="true"
+              [showXAxisLabel]="true"
+              [xAxisLabel]="'dashboard.charts.kwh' | translate"
+            />
+          </div>
+        } @else {
+          <gk-empty icon="bar_chart">{{ 'dashboard.noData' | translate }}</gk-empty>
+        }
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            {{ (view() === 'user' ? 'dashboard.charts.consumptionDistribution' : 'dashboard.charts.usageDistribution') | translate }}
+          </h2>
+        </div>
+        @if (topBars().length) {
+          <div class="chart">
+            <ngx-charts-pie-chart
+              [results]="topBars()"
+              [scheme]="colorScheme"
+              [legend]="true"
+              [legendPosition]="legendPosition"
+              [legendTitle]="''"
+              [doughnut]="true"
+            />
+          </div>
+        } @else {
+          <gk-empty icon="donut_large">{{ 'dashboard.noData' | translate }}</gk-empty>
+        }
+      </section>
+    </div>
+
+    <section class="card card-flush">
+      <gk-table [rows]="nameRows()" [columns]="nameColumns()" [loading]="loading()">
+        <ng-template gkCell="count" let-row>{{ row.count | num }}</ng-template>
+        <ng-template gkCell="total" let-row>{{ row.total / 1000 | num: 1 }}</ng-template>
+        <ng-template gkCell="average" let-row>{{ row.average / 1000 | num: 1 }}</ng-template>
+      </gk-table>
+    </section>
+  }
+}

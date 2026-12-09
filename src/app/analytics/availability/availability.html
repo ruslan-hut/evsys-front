@@ -1,0 +1,80 @@
+<gk-page-header
+  [title]="'nav.availability' | translate"
+  [subtitle]="scope.id() ? scope.nameOf(scope.id()) : ('shell.allLocations' | translate)"
+>
+  <button
+    matIconButton
+    type="button"
+    (click)="reload()"
+    [disabled]="loadingStatus() || loadingUptime()"
+    [matTooltip]="'reports.stationStatus.refresh' | translate"
+    [attr.aria-label]="'reports.stationStatus.refresh' | translate"
+  >
+    <gk-icon name="refresh" />
+  </button>
+</gk-page-header>
+
+<div class="filters">
+  <gk-date-range [(start)]="from" [(end)]="to" [label]="'availability.period' | translate" />
+  <gk-segmented [options]="presetOptions()" [value]="preset()" (valueChange)="setPreset($event)" />
+</div>
+
+<div class="progress">
+  @if (loadingStatus() || loadingUptime()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>
+
+<div class="card kv-strip">
+  <div class="kv">
+    <span class="k">{{ 'availability.onlineNow' | translate }}</span>
+    <span class="v ok">{{ onlineNow() | num }}</span>
+  </div>
+  <div class="kv">
+    <span class="k">{{ 'availability.offlineNow' | translate }}</span>
+    <span class="v" [class.fault]="offlineNow() > 0">{{ offlineNow() | num }}</span>
+  </div>
+  <div class="kv">
+    <span class="k">{{ 'availability.averageUptime' | translate }}</span>
+    <span class="v">{{ averageUptime() | pct: 1 }}</span>
+  </div>
+  <div class="kv">
+    <span class="k">{{ 'reports.uptime.stations' | translate }}</span>
+    <span class="v">{{ rows().length | num }}</span>
+  </div>
+</div>
+
+<section class="card card-flush">
+  <gk-table [rows]="rows()" [columns]="columns()" [trackBy]="track" [clickable]="true" (rowClick)="open($event)" [loading]="loadingStatus() || loadingUptime()">
+    <ng-template gkCell="id" let-row><span class="mono">{{ row.id }}</span></ng-template>
+    <ng-template gkCell="online" let-row>
+      @if (row.online === null) {
+        —
+      } @else {
+        <gk-badge [status]="row.online ? 'ok' : 'offline'" [dot]="true">
+          {{ (row.online ? 'availability.online' : 'availability.offline') | translate }}
+        </gk-badge>
+      }
+    </ng-template>
+    <ng-template gkCell="durationSeconds" let-row>
+      @if (row.since) {
+        <span [matTooltip]="row.since">{{ duration(row.durationSeconds) }}</span>
+      } @else {
+        —
+      }
+    </ng-template>
+    <ng-template gkCell="onlineSeconds" let-row>{{ duration(row.onlineSeconds) }}</ng-template>
+    <ng-template gkCell="offlineSeconds" let-row>{{ duration(row.offlineSeconds) }}</ng-template>
+    <ng-template gkCell="uptime" let-row>
+      @if (row.uptime === null) {
+        —
+      } @else {
+        <span class="uptime">
+          <span class="bar" [class]="'bar ' + uptimeStatus(row.uptime)"><span [style.width.%]="row.uptime"></span></span>
+          <gk-badge [status]="uptimeStatus(row.uptime)">{{ row.uptime | pct: 1 }}</gk-badge>
+        </span>
+      }
+    </ng-template>
+    <ng-template gkCell="lastEvent" let-row><span class="event" [matTooltip]="row.lastEvent">{{ row.lastEvent || '—' }}</span></ng-template>
+  </gk-table>
+</section>

@@ -1,182 +1,109 @@
-.overview {
-  padding: var(--card-margin);
-}
-
-.overview-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-sm) var(--spacing-md);
-}
-
-.overview-location {
-  min-width: 220px;
-}
-
-.overview-updated {
-  margin-left: auto;
+.updated {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  font-size: var(--text-xs);
+  gap: var(--space-1);
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
-.overview-live {
+.updated .error {
+  color: var(--status-fault);
+}
+
+.live {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  margin-right: var(--spacing-sm);
-  color: var(--color-online);
+  gap: var(--space-1);
+  margin-right: var(--space-2);
+  color: var(--status-ok);
   font-weight: var(--weight-medium);
 }
 
-/* The page is polling: a session-like pulse says the numbers are live.
-   Reduced motion is handled globally and leaves a still dot. */
-.overview-live-dot {
-  width: var(--spacing-sm);
-  height: var(--spacing-sm);
-  border-radius: var(--radius-circle);
-  background-color: var(--color-online);
-  animation: overview-live-pulse 2s var(--ease-standard) infinite;
+/* The page is polling: a pulse says the numbers are live. Reduced motion is
+   handled globally and leaves a still dot. */
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--status-ok);
+  animation: live-pulse 2s ease-in-out infinite;
 }
 
-@keyframes overview-live-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.25; }
-}
-
-.overview-updated-icon {
-  width: var(--icon-xs);
-  height: var(--icon-xs);
-  font-size: var(--icon-xs);
-}
-
-.overview-updated-icon--error {
-  color: var(--color-error);
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
 }
 
 /* Holds its height so the tiles do not jump on every refresh. */
-.overview-progress {
+.progress {
   height: 4px;
-  margin: var(--spacing-sm) 0;
+  margin-bottom: var(--space-3);
 }
 
-.overview-tiles {
+.tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: var(--spacing-md);
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-3);
 }
 
-/* The grid gap does the spacing; the global card margin would double it. */
-.overview-tile,
-.overview-chart-card {
-  margin: 0;
-}
-
-.overview-tile {
-  padding: var(--spacing-md);
+.tile {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: var(--space-1);
 }
 
-.overview-tile-label {
+.tile .k {
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
+  gap: var(--space-2);
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
-.overview-tile-label mat-icon {
-  width: var(--icon-sm);
-  height: var(--icon-sm);
-  font-size: var(--icon-sm);
+.tile .k .gk-icon {
   color: var(--color-text-muted);
 }
 
-.overview-tile-value {
-  font-size: var(--text-4xl);
-  font-weight: var(--weight-semibold);
+.tile .v {
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-medium);
   line-height: var(--leading-tight);
-  color: var(--color-primary);
-  transition: color var(--duration-base) var(--ease-standard);
 }
 
-.overview-tile-value--error {
-  color: var(--color-error);
-}
-
-.overview-tile-unit {
-  margin-left: var(--spacing-xs);
+.unit {
+  margin-left: var(--space-1);
   font-size: var(--text-base);
-  font-weight: var(--weight-regular);
   color: var(--color-text-muted);
 }
 
-.overview-tile-caption {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-
-.overview-tile-caption--warn {
-  color: var(--color-warning);
-}
-
-.overview-tile-caption--error {
-  color: var(--color-error);
-}
-
-.overview-chart-card {
-  margin-top: var(--spacing-md);
-  padding: var(--spacing-md);
-}
-
-.overview-chart-header {
-  display: flex;
-  align-items: baseline;
-  gap: var(--spacing-sm);
-  margin-bottom: var(--spacing-sm);
-}
-
-.overview-chart-title {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.overview-chart-scope {
+.cap {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
-.overview-chart {
-  height: 280px;
+.warning {
+  color: var(--status-warning);
 }
 
-@media (max-width: 599px) {
-  .overview-location {
-    flex: 1 1 100%;
-  }
+.fault {
+  color: var(--status-fault);
+}
 
-  /* Period, status and refresh share one row: the status keeps only the
-     dot and the time. The words stay for screen readers. */
-  .overview-toolbar {
-    gap: var(--spacing-sm);
-  }
+.chart-card {
+  margin-top: var(--space-3);
+}
 
-  .overview-updated {
-    flex: 1 1 auto;
-    justify-content: flex-end;
-    white-space: nowrap;
-  }
+.chart {
+  height: 300px;
+}
 
-  .overview-live {
-    margin-right: 0;
-  }
-
-  .overview-compact-hide {
+@media (max-width: 600px) {
+  .compact-hide {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -185,16 +112,16 @@
     white-space: nowrap;
   }
 
-  .overview-tiles {
+  .tiles {
     grid-template-columns: repeat(2, 1fr);
-    gap: var(--spacing-sm);
+    gap: var(--space-2);
   }
 
-  .overview-tile-value {
+  .tile .v {
     font-size: var(--text-2xl);
   }
 
-  .overview-chart {
+  .chart {
     height: 220px;
   }
 }

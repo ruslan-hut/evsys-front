@@ -1,28 +1,23 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { DatePipe } from '@angular/common';
 import { catchError, map, of, switchMap, tap, timer } from 'rxjs';
-import { MatCard } from '@angular/material/card';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatSelect } from '@angular/material/select';
-import { MatOption } from '@angular/material/core';
-import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
-import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatTooltip } from '@angular/material/tooltip';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { StatsService } from '../../service/stats.service';
-import { MailSubscriptionService } from '../../service/mail-subscription.service';
-import { LocalStorageService } from '../../service/local-storage.service';
-import { ReportLocation } from '../../models/mail-subscription';
 import { Dashboard } from '../../models/dashboard';
 import { LoadChartComponent } from './load-chart.component';
+import { LocationScope } from '../../shell/location-scope';
+import { PageHeader } from '../../kit/page-header';
+import { Segmented, SegmentOption } from '../../kit/segmented';
+import { Icon } from '../../kit/icon';
+import { Empty } from '../../kit/empty';
+import { KwPipe, KwhPipe } from '../../kit/pipes';
 
 export type OverviewPeriod = 'today' | 'week' | 'month';
-
-const ALL_LOCATIONS = '';
 
 interface PeriodSettings {
   /** Bucket of the load chart; keeps each period to a few hundred points. */
@@ -60,29 +55,37 @@ export function periodStart(period: OverviewPeriod, now: Date): Date {
   styleUrl: './overview.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DatePipe, DecimalPipe,
-    MatCard,
-    MatFormField, MatLabel, MatSelect, MatOption,
-    MatButtonToggleGroup, MatButtonToggle,
-    MatIcon, MatIconButton,
+    DatePipe,
+    MatIconButton,
     MatProgressBar,
     MatTooltip,
     TranslatePipe,
-    LoadChartComponent
+    LoadChartComponent,
+    PageHeader,
+    Segmented,
+    Icon,
+    Empty,
+    KwPipe,
+    KwhPipe
   ]
 })
 export class OverviewComponent {
   private readonly statsService = inject(StatsService);
-  private readonly mailService = inject(MailSubscriptionService);
-  private readonly localStorageService = inject(LocalStorageService);
+  private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly scope = inject(LocationScope);
 
-  readonly allLocations = ALL_LOCATIONS;
   readonly periods: OverviewPeriod[] = ['today', 'week', 'month'];
-
-  readonly locations = signal<ReportLocation[]>([]);
-  readonly locationId = signal(this.localStorageService.getDefaultLocation());
   readonly period = signal<OverviewPeriod>('today');
+
+  private readonly periodLabels = toSignal(
+    this.translate.stream(this.periods.map(p => 'overview.periods.' + p)),
+    { initialValue: {} as Record<string, string> }
+  );
+  readonly periodOptions = computed<SegmentOption<OverviewPeriod>[]>(() => {
+    const labels = this.periodLabels();
+    return this.periods.map(p => ({ value: p, label: labels['overview.periods.' + p] ?? p }));
+  });
 
   readonly data = signal<Dashboard | null>(null);
   /** Period the shown data covers; lags period() while the next one loads. */
@@ -106,20 +109,26 @@ export class OverviewComponent {
     return d ? new Date(d.load_from) : new Date();
   });
 
-  readonly peakKw = computed(() =>
-    Math.max(0, ...(this.data()?.load ?? []).map(p => p.max_power_w)) / 1000);
+  readonly peakW = computed(() =>
+    Math.max(0, ...(this.data()?.load ?? []).map(p => p.max_power_w)));
 
-  readonly averageKwh = computed(() => {
+  readonly averageWh = computed(() => {
     const d = this.data();
-    return d && d.transactions > 0 ? d.energy_wh / d.transactions / 1000 : 0;
+    return d && d.transactions > 0 ? d.energy_wh / d.transactions : 0;
   });
 
   constructor() {
-    this.loadLocations();
-
-    const query = computed(() => ({ location: this.locationId(), period: this.period(), refresh: this.refresh() }));
+    const query = computed(() => ({ location: this.scope.id(), period: this.period(), refresh: this.refresh() }));
+    let lastLocation = this.scope.id();
     toObservable(query).pipe(
-      tap(() => this.loading.set(true)),
+      tap(q => {
+        // A different location's numbers must not linger under the new name.
+        if (q.location !== lastLocation) {
+          this.data.set(null);
+          lastLocation = q.location;
+        }
+        this.loading.set(true);
+      }),
       switchMap(q => {
         const { bucketMinutes, refreshMs } = PERIOD_SETTINGS[q.period];
         return (refreshMs ? timer(0, refreshMs) : timer(0)).pipe(
@@ -143,39 +152,11 @@ export class OverviewComponent {
     });
   }
 
-  selectLocation(id: string): void {
-    this.data.set(null);
-    this.locationId.set(id);
-  }
-
-  selectPeriod(period: OverviewPeriod): void {
-    this.period.set(period);
+  selectPeriod(period: OverviewPeriod | undefined): void {
+    if (period) this.period.set(period);
   }
 
   reload(): void {
     this.refresh.update(n => n + 1);
-  }
-
-  locationName(id: string): string {
-    const loc = this.locations().find(l => l.id === id);
-    return loc?.name || id;
-  }
-
-  /**
-   * Every location, roaming or not: /locations lists only the roaming ones.
-   * A remembered location that no longer exists would leave the overview on
-   * an empty site with nothing saying why, so it falls back to the network.
-   */
-  private loadLocations(): void {
-    this.mailService.locations()
-      .pipe(catchError(() => of([] as ReportLocation[])), takeUntilDestroyed(this.destroyRef))
-      .subscribe(locations => {
-        const list = locations ?? [];
-        this.locations.set(list);
-        const current = this.locationId();
-        if (current && list.length && !list.some(l => l.id === current)) {
-          this.selectLocation(ALL_LOCATIONS);
-        }
-      });
   }
 }

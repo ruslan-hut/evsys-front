@@ -1266,14 +1266,14 @@
       "month": "Finalizadas en 30 días"
     },
     "energy": "Energía entregada",
-    "perSession": "{{value}} kWh por sesión",
+    "perSession": "{{value}} por sesión",
     "errors": "Errores",
     "problemsNow": "{{count}} problemas ahora",
     "noProblems": "Sin problemas ahora",
     "loadFailed": "No se pudo cargar el resumen. Se reintentará automáticamente.",
     "live": "En vivo",
     "liveHint": "Se actualiza cada {{seconds}} s",
-    "peakPeriod": "Pico del periodo: {{value}} kW",
+    "peakPeriod": "Pico del periodo: {{value}}",
     "loadTitle": {
       "today": "Carga hoy",
       "week": "Carga, últimos 7 días",
@@ -1330,5 +1330,52 @@
     "justNow": "ahora mismo",
     "start": "Inicio",
     "end": "Fin"
+  },
+  "consumption": {
+    "export": "Exportar CSV",
+    "period": "Periodo",
+    "presets": {
+      "last12": "12 meses",
+      "year": "Este año",
+      "month": "Este mes",
+      "previous": "Mes anterior"
+    },
+    "views": {
+      "month": "Por mes",
+      "user": "Por cliente",
+      "charger": "Por estación"
+    },
+    "columns": {
+      "year": "Año",
+      "month": "Mes",
+      "customer": "Cliente",
+      "station": "Estación",
+      "sessions": "Sesiones",
+      "energy": "Energía",
+      "average": "Media por sesión"
+    }
+  },
+  "availability": {
+    "period": "Periodo",
+    "onlineNow": "En línea ahora",
+    "offlineNow": "Desconectadas ahora",
+    "averageUptime": "Disponibilidad media",
+    "online": "En línea",
+    "offline": "Desconectada",
+    "presets": {
+      "today": "Hoy",
+      "week": "7 días",
+      "month30": "30 días",
+      "calendar": "Este mes"
+    },
+    "columns": {
+      "station": "Estación",
+      "now": "Ahora",
+      "for": "Desde hace",
+      "online": "En línea",
+      "offline": "Desconectada",
+      "uptime": "Disponibilidad",
+      "lastEvent": "Último evento"
+    }
   }
 }

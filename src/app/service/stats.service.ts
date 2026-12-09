@@ -13,6 +13,11 @@ import {PowerGroupBy, PowerStats} from "../models/power-stats";
 import {SiteConcurrency} from "../models/site-concurrency";
 import {Dashboard} from "../models/dashboard";
 
+/** withLocation narrows a report to one location; '' leaves it network-wide. */
+function withLocation(params: HttpParams, locationId: string): HttpParams {
+  return locationId ? params.set('location_id', locationId) : params;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -41,14 +46,14 @@ export class StatsService {
     ]
   }
 
-  getMonthlyReport(from: Date, to: Date, group: string): Observable<MonthStats[]> {
+  getMonthlyReport(from: Date, to: Date, group: string, locationId = ''): Observable<MonthStats[]> {
     const formattedFrom = this.formatDate(from);
     const formattedTo = this.formatDateTimeEndOfDay(to);
 
-    const params = new HttpParams()
+    const params = withLocation(new HttpParams()
       .set('from', formattedFrom)
       .set('to', formattedTo)
-      .set('group', group);
+      .set('group', group), locationId);
 
     return this.http.get<MonthStats[]>(environment.apiUrl + environment.report + environment.monthReport,{ params })
       .pipe(
@@ -56,14 +61,14 @@ export class StatsService {
       );
   }
 
-  getUserReport(from: Date, to: Date, group: string): Observable<UserStats[]> {
+  getUserReport(from: Date, to: Date, group: string, locationId = ''): Observable<UserStats[]> {
     const formattedFrom = this.formatDate(from);
     const formattedTo = this.formatDateTimeEndOfDay(to);
 
-    const params = new HttpParams()
+    const params = withLocation(new HttpParams()
       .set('from', formattedFrom)
       .set('to', formattedTo)
-      .set('group', group);
+      .set('group', group), locationId);
 
     return this.http.get<UserStats[]>(environment.apiUrl + environment.report + environment.userReport, { params })
       .pipe(
@@ -71,14 +76,14 @@ export class StatsService {
       );
   }
 
-  getChargerReport(from: Date, to: Date, group: string): Observable<UserStats[]> {
+  getChargerReport(from: Date, to: Date, group: string, locationId = ''): Observable<UserStats[]> {
     const formattedFrom = this.formatDate(from);
     const formattedTo = this.formatDateTimeEndOfDay(to);
 
-    const params = new HttpParams()
+    const params = withLocation(new HttpParams()
       .set('from', formattedFrom)
       .set('to', formattedTo)
-      .set('group', group);
+      .set('group', group), locationId);
 
     return this.http.get<UserStats[]>(environment.apiUrl + environment.report + environment.chargerReport, { params })
       .pipe(
@@ -86,7 +91,7 @@ export class StatsService {
       );
   }
 
-  getUptimeReport(from: Date, to: Date, chargePointId?: string): Observable<StationUptime[]> {
+  getUptimeReport(from: Date, to: Date, chargePointId?: string, locationId = ''): Observable<StationUptime[]> {
     const formattedFrom = this.formatDateRFC3339(from);
     const formattedTo = this.formatDateRFC3339EndOfDay(to);
 
@@ -97,6 +102,7 @@ export class StatsService {
     if (chargePointId) {
       params = params.set('charge_point_id', chargePointId);
     }
+    params = withLocation(params, locationId);
 
     return this.http.get<StationUptime[]>(environment.apiUrl + environment.report + environment.uptimeReport, { params })
       .pipe(
@@ -110,7 +116,7 @@ export class StatsService {
    * `group` is optional here, unlike the totals reports: omitting it reports
    * every session rather than defaulting to a group.
    */
-  getPowerReport(from: Date, to: Date, groupBy: PowerGroupBy, chargePointId?: string, group?: string): Observable<PowerStats[]> {
+  getPowerReport(from: Date, to: Date, groupBy: PowerGroupBy, chargePointId?: string, group?: string, locationId = ''): Observable<PowerStats[]> {
     let params = new HttpParams()
       .set('from', this.formatDateRFC3339(from))
       .set('to', this.formatDateRFC3339EndOfDay(to))
@@ -122,6 +128,7 @@ export class StatsService {
     if (group) {
       params = params.set('group', group);
     }
+    params = withLocation(params, locationId);
 
     return this.http.get<PowerStats[]>(environment.apiUrl + environment.report + environment.powerReport, { params })
       .pipe(
@@ -173,12 +180,13 @@ export class StatsService {
     return this.http.get<Dashboard>(environment.apiUrl + environment.report + environment.dashboardReport, { params });
   }
 
-  getStatusReport(chargePointId?: string): Observable<StationStatus[]> {
+  getStatusReport(chargePointId?: string, locationId = ''): Observable<StationStatus[]> {
     let params = new HttpParams();
 
     if (chargePointId) {
       params = params.set('charge_point_id', chargePointId);
     }
+    params = withLocation(params, locationId);
 
     return this.http.get<StationStatus[]>(environment.apiUrl + environment.report + environment.statusReport, { params })
       .pipe(
@@ -186,14 +194,14 @@ export class StatsService {
       );
   }
 
-  getExportReport(from: Date, to: Date, group: string): Observable<ExportData[]> {
+  getExportReport(from: Date, to: Date, group: string, locationId = ''): Observable<ExportData[]> {
     const formattedFrom = this.formatDate(from);
     const formattedTo = this.formatDateTimeEndOfDay(to);
 
-    const params = new HttpParams()
+    const params = withLocation(new HttpParams()
       .set('from', formattedFrom)
       .set('to', formattedTo)
-      .set('group', group);
+      .set('group', group), locationId);
 
     return this.http.get<ExportData[]>(environment.apiUrl + environment.report + environment.exportReport, { params })
       .pipe(

@@ -118,3 +118,4 @@ nfc
 receipt_long
 space_dashboard
 webhook
+donut_large

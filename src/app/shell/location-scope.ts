@@ -2,9 +2,9 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
 import { catchError, filter, of, switchMap } from 'rxjs';
-import { ChargingLocation } from '../models/charging-location';
+import { ReportLocation } from '../models/mail-subscription';
 import { AccountService } from '../service/account.service';
-import { ChargepointService } from '../service/chargepoint.service';
+import { MailSubscriptionService } from '../service/mail-subscription.service';
 import { LocalStorageService } from '../service/local-storage.service';
 import { environment } from '../../environments/environment';
 
@@ -27,18 +27,26 @@ export const SCOPED = { locationScope: true } as const;
 export class LocationScope {
   private readonly router = inject(Router);
   private readonly account = inject(AccountService);
-  private readonly chargepoints = inject(ChargepointService);
+  private readonly source = inject(MailSubscriptionService);
   private readonly storage = inject(LocalStorageService);
 
   private readonly selected = signal(this.initial());
   private readonly scoped = signal(false);
 
-  readonly locations = signal<ChargingLocation[]>([]);
+  readonly locations = signal<ReportLocation[]>([]);
   /** Selected location id; '' is the whole network. */
   readonly id = this.selected.asReadonly();
   /** Whether the current page follows the selection. */
   readonly applies = this.scoped.asReadonly();
   readonly location = computed(() => this.locations().find((l) => l.id === this.selected()));
+  /**
+   * Charge points of the selected location, for pages that filter on the
+   * client; null when the whole network is selected.
+   */
+  readonly chargePointIds = computed<ReadonlySet<string> | null>(() => {
+    const l = this.location();
+    return this.selected() ? new Set(l?.charge_points ?? []) : null;
+  });
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -46,7 +54,8 @@ export class LocationScope {
     this.account.user$
       .pipe(
         filter((u) => !!u && (u.role === environment.admin || u.role === environment.operator)),
-        switchMap(() => this.chargepoints.getLocations().pipe(catchError(() => of([] as ChargingLocation[])))),
+        // Every location, roaming or not: /locations lists only the roaming ones.
+        switchMap(() => this.source.locations().pipe(catchError(() => of([] as ReportLocation[])))),
         takeUntilDestroyed(destroyRef),
       )
       .subscribe((list) => {
@@ -114,7 +123,7 @@ export class LocationScope {
 }
 
 /** label is how a location reads in menus: its name, else its id. */
-export function label(l: ChargingLocation): string {
+export function label(l: Pick<ReportLocation, 'id' | 'name'>): string {
   return l.name || l.id;
 }
 
