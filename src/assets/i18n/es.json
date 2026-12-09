@@ -1247,7 +1247,8 @@
       "clients": "Clientes",
       "settings": "Ajustes",
       "logs": "Registros"
-    }
+    },
+    "energy": "Energía"
   },
   "shell": {
     "location": "Ubicación",
@@ -1375,5 +1376,93 @@
     "body": "Esta consola es para el personal de WattBrews. Para cargar tu coche, gestionar tarjetas y ver tus sesiones, usa la app de WattBrews con la misma cuenta.",
     "openApp": "Abrir la app WattBrews",
     "signOut": "Cerrar sesión"
+  },
+  "energy": {
+    "subtitle": "Baterías, FV y red de los objetos",
+    "pickSite": "Objetos con baterías o FV. Elige uno, o selecciona un objeto en el selector.",
+    "noSites": "Ningún objeto tiene baterías o FV conectadas.",
+    "noSiteTitle": "Sin datos de energía",
+    "noSite": "{{name}} no tiene baterías ni FV conectadas.",
+    "noLocation": "No sirve a ninguna ubicación de carga",
+    "batteries": "Baterías: {{count}}",
+    "allSites": "Todos los objetos con energía",
+    "openGok": "Abrir en gok-pi",
+    "measured": "Medido",
+    "noData": "Sin datos",
+    "noDataPeriod": "Sin datos para este periodo.",
+    "unavailable": "El sistema de baterías no responde. Las lecturas son desconocidas, no cero.",
+    "soc": "Nivel de carga",
+    "dischargeable": "{{value}} disponibles",
+    "battery": "Batería",
+    "pv": "FV",
+    "grid": "Red",
+    "load": "Consumo del sitio",
+    "chargers": "Carga",
+    "sessionsNow": "Sesiones ahora: {{count}}",
+    "alarms": "Alarmas",
+    "alarmActive": "Activa",
+    "alarmEnded": "Finalizada",
+    "history": "Historial",
+    "period": "Periodo",
+    "totals": "Totales del periodo",
+    "coverage": "Datos del {{value}} del periodo",
+    "ranges": {
+      "24h": "24 h",
+      "7d": "7 días",
+      "30d": "30 días"
+    },
+    "state": {
+      "live": "En vivo",
+      "stale": "No actual",
+      "stalled": "Telemetría detenida",
+      "offline": "Sin conexión",
+      "online": "En línea"
+    },
+    "flow": {
+      "charge": "Cargando",
+      "discharge": "Descargando",
+      "idle": "En reposo",
+      "import": "Importación",
+      "export": "Exportación"
+    },
+    "columns": {
+      "battery": "Batería",
+      "soc": "SoC",
+      "power": "Potencia",
+      "mode": "Modo",
+      "measured": "Medido"
+    },
+    "figures": {
+      "pv": "Producción FV",
+      "load": "Consumo del sitio",
+      "import": "Importación de red",
+      "export": "Exportación a red",
+      "charge": "Carga de batería",
+      "discharge": "Descarga de batería",
+      "gridCharge": "Cargado desde la red",
+      "chargers": "Energía de carga",
+      "sessions": "Sesiones finalizadas"
+    },
+    "balance": {
+      "title": "De dónde salió la energía de carga",
+      "pv": "FV",
+      "battery": "Batería",
+      "grid": "Red",
+      "unattributed": "{{value}} de carga cayó en intervalos sin datos del sitio.",
+      "tooLong": "El balance se calcula para periodos de hasta 31 días.",
+      "none": "Sin cargas con datos del sitio en este periodo."
+    },
+    "chart": {
+      "label": "Nivel de carga y potencias en el periodo",
+      "data": "Datos",
+      "coverageHint": "Intervalos con datos; más claros donde solo parte del intervalo los tuvo",
+      "hoverHint": "Señala el gráfico para leer los valores",
+      "partial": "datos del {{value}} del intervalo",
+      "gridLegend": "Red (importación +, exportación −)"
+    },
+    "card": {
+      "title": "Energía",
+      "open": "Detalles"
+    }
   }
 }

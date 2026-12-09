@@ -1,0 +1,54 @@
+@let v = view();
+<div class="tiles">
+  <div class="card tile">
+    <div class="k"><gk-icon name="battery_full" [size]="18" />{{ 'energy.soc' | translate }}</div>
+    <div class="v num soc">{{ v.soc | pct }}</div>
+    <div class="cap">
+      @if (v.dischargeableWh !== null) {
+        {{ 'energy.dischargeable' | translate: { value: (v.dischargeableWh | kwh) } }}
+      }
+    </div>
+  </div>
+
+  <div class="card tile">
+    <div class="k"><gk-icon name="battery_charging_full" [size]="18" />{{ 'energy.battery' | translate }}</div>
+    <div class="v num">{{ v.batteryW | kw }}</div>
+    <div class="cap">
+      @if (v.batteryFlow) {
+        <gk-badge [status]="v.batteryBadge!" [dot]="true">{{ 'energy.flow.' + v.batteryFlow | translate }}</gk-badge>
+      } @else if (v.batteryW !== null) {
+        {{ 'energy.flow.idle' | translate }}
+      }
+    </div>
+  </div>
+
+  <div class="card tile">
+    <div class="k"><gk-icon name="solar_power" [size]="18" />{{ 'energy.pv' | translate }}</div>
+    <div class="v num pv">{{ v.pvW | kw }}</div>
+    <div class="cap"></div>
+  </div>
+
+  <div class="card tile">
+    <div class="k"><gk-icon name="power" [size]="18" />{{ 'energy.grid' | translate }}</div>
+    <div class="v num">{{ v.gridW | kw }}</div>
+    <div class="cap">
+      @if (v.gridFlow) {
+        <gk-badge [status]="v.gridBadge!" [dot]="true">{{ 'energy.flow.' + v.gridFlow | translate }}</gk-badge>
+      }
+    </div>
+  </div>
+
+  <div class="card tile">
+    <div class="k"><gk-icon name="home" [size]="18" />{{ 'energy.load' | translate }}</div>
+    <div class="v num">{{ v.loadW | kw }}</div>
+    <div class="cap"></div>
+  </div>
+
+  @if (v.chargers; as c) {
+    <div class="card tile">
+      <div class="k"><gk-icon name="ev_station" [size]="18" />{{ 'energy.chargers' | translate }}</div>
+      <div class="v num">{{ c.power_w | kw }}</div>
+      <div class="cap">{{ 'energy.sessionsNow' | translate: { count: c.sessions } }}</div>
+    </div>
+  }
+</div>

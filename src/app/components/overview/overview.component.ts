@@ -11,6 +11,7 @@ import { StatsService } from '../../service/stats.service';
 import { Dashboard } from '../../models/dashboard';
 import { LoadChartComponent } from './load-chart.component';
 import { LocationScope } from '../../shell/location-scope';
+import { EnergyCard } from '../../energy/energy-card';
 import { PageHeader } from '../../kit/page-header';
 import { Segmented, SegmentOption } from '../../kit/segmented';
 import { Icon } from '../../kit/icon';
@@ -66,7 +67,8 @@ export function periodStart(period: OverviewPeriod, now: Date): Date {
     Icon,
     Empty,
     KwPipe,
-    KwhPipe
+    KwhPipe,
+    EnergyCard
   ]
 })
 export class OverviewComponent {

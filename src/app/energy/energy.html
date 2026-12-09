@@ -1,0 +1,197 @@
+@if (site()) {
+  <button type="button" class="back" (click)="showAll()">
+    <gk-icon name="arrow_back" [size]="16" />{{ 'energy.allSites' | translate }}
+  </button>
+}
+<gk-page-header [title]="'nav.energy' | translate" [subtitle]="site()?.name ?? ('energy.subtitle' | translate)">
+  @if (site()) {
+    <span gkPageMeta class="meta">
+      @if (state(); as st) {
+        <gk-badge [status]="st.status" [dot]="true">{{ st.key | translate }}</gk-badge>
+        @if (now()?.measured_at) {
+          <span class="muted">{{ 'energy.measured' | translate }} <gk-time [value]="now()?.measured_at" /></span>
+        }
+      } @else if (nowFailed() !== null) {
+        <gk-badge status="offline" [dot]="true">{{ 'energy.noData' | translate }}</gk-badge>
+      }
+    </span>
+  }
+  @if (site()) {
+    <a matButton="outlined" [href]="gokUrl()" target="_blank" rel="noopener">
+      {{ 'energy.openGok' | translate }}<gk-icon name="open_in_new" [size]="16" />
+    </a>
+  }
+</gk-page-header>
+
+@if (sites() === null) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (!key()) {
+  @if (sitesFailed()) {
+    <gk-empty icon="cloud_off" [title]="'energy.noData' | translate">{{ 'energy.unavailable' | translate }}</gk-empty>
+  } @else if (!sites()!.length) {
+    <gk-empty icon="battery_alert">{{ 'energy.noSites' | translate }}</gk-empty>
+  } @else {
+    <p class="hint">{{ 'energy.pickSite' | translate }}</p>
+    <div class="sites">
+      @for (s of sites(); track s.agent_id) {
+        <button type="button" class="card site" (click)="open(s)">
+          <span class="site-head">
+            <span class="site-name">{{ s.name }}</span>
+            @if (!s.online) {
+              <gk-badge status="offline" [dot]="true">{{ 'energy.state.offline' | translate }}</gk-badge>
+            } @else if (s.telemetry_stalled) {
+              <gk-badge status="fault" [dot]="true">{{ 'energy.state.stalled' | translate }}</gk-badge>
+            } @else {
+              <gk-badge status="ok" [dot]="true">{{ 'energy.state.online' | translate }}</gk-badge>
+            }
+          </span>
+          <span class="muted">
+            @for (l of s.locations; track l.id; let last = $last) {{{ l.name || l.id }}@if (!last) {, }} @empty {
+              {{ 'energy.noLocation' | translate }}
+            }
+          </span>
+          <span class="muted">{{ 'energy.batteries' | translate: { count: s.batteries.length } }}</span>
+        </button>
+      }
+    </div>
+  }
+} @else if (!site()) {
+  <gk-empty icon="battery_alert" [title]="'energy.noSiteTitle' | translate">
+    @if (sitesFailed()) {
+      {{ 'energy.unavailable' | translate }}
+    } @else {
+      {{ 'energy.noSite' | translate: { name: scope.nameOf(key()) } }}
+    }
+  </gk-empty>
+} @else {
+  <section class="block">
+    @if (now(); as n) {
+      <app-energy-now [now]="n" />
+
+      @if (alarms().length) {
+        <div class="card alarms">
+          <h2 class="card-title">{{ 'energy.alarms' | translate }}</h2>
+          <ul>
+            @for (a of alarms(); track a.kind + a.started_at + (a.battery ?? '')) {
+              <li>
+                <gk-badge [status]="a.active ? 'fault' : 'offline'" [dot]="true">
+                  {{ (a.active ? 'energy.alarmActive' : 'energy.alarmEnded') | translate }}
+                </gk-badge>
+                <span class="strong">{{ a.kind }}</span>
+                @if (a.battery) {<span class="muted">{{ a.battery }}</span>}
+                @if (a.detail) {<span>{{ a.detail }}</span>}
+                <span class="muted when"><gk-time [value]="a.started_at" /></span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (n.batteries.length > 1) {
+        <div class="card card-flush">
+          <gk-table [rows]="n.batteries" [columns]="batteryColumns()" [compact]="true">
+            <ng-template gkCell="battery" let-row>{{ row.battery }}</ng-template>
+            <ng-template gkCell="soc" let-row><span class="num">{{ row.soc | pct }}</span></ng-template>
+            <ng-template gkCell="power" let-row>
+              <span class="num">{{ row.battery_w === null ? null : (row.battery_w < 0 ? -row.battery_w : row.battery_w) | kw }}</span>
+              @if (batteryFlow(row.battery_w); as f) {<span class="muted flow">{{ 'energy.flow.' + f | translate }}</span>}
+            </ng-template>
+            <ng-template gkCell="mode" let-row>{{ row.mode || row.status || '—' }}</ng-template>
+            <ng-template gkCell="measured" let-row>
+              @if (row.fresh) {
+                <gk-time [value]="row.measured_at" />
+              } @else {
+                <gk-badge status="warning">{{ 'energy.state.stale' | translate }}</gk-badge>
+              }
+            </ng-template>
+          </gk-table>
+        </div>
+      }
+    } @else if (nowFailed() !== null) {
+      <gk-empty icon="cloud_off" [title]="'energy.noData' | translate">
+        {{ nowFailed() || ('energy.unavailable' | translate) }}
+      </gk-empty>
+    } @else {
+      <mat-progress-bar mode="indeterminate" />
+    }
+  </section>
+
+  <section class="card block">
+    <div class="card-header">
+      <h2 class="card-title">{{ 'energy.history' | translate }}</h2>
+      <gk-segmented [options]="rangeOptions()" [value]="range()" (valueChange)="setRange($event)"
+        [ariaLabel]="'energy.period' | translate" />
+    </div>
+    <div class="progress">
+      @if (periodLoading()) {<mat-progress-bar mode="indeterminate" />}
+    </div>
+    @if (series(); as s) {
+      @if (s.points.length) {
+        <app-energy-chart [points]="s.points" [from]="window().from" [to]="window().to" [chargers]="hasChargers()" />
+      } @else {
+        <gk-empty icon="show_chart">{{ 'energy.noData' | translate }}</gk-empty>
+      }
+    } @else if (periodFailed() !== null) {
+      <gk-empty icon="cloud_off" [title]="'energy.noData' | translate">
+        {{ periodFailed() || ('energy.unavailable' | translate) }}
+      </gk-empty>
+    }
+  </section>
+
+  @if (summary(); as sm) {
+    <section class="card block">
+      <div class="card-header">
+        <h2 class="card-title">{{ 'energy.totals' | translate }}</h2>
+        @if (totals(); as tt) {
+          @if (tt.coverage < 0.95) {
+            <span class="warn">{{ 'energy.coverage' | translate: { value: (tt.coverage * 100 | pct) } }}</span>
+          }
+        }
+      </div>
+      @if (totals(); as tt) {
+        <dl class="figures">
+          <div><dt><i class="sw pv"></i>{{ 'energy.figures.pv' | translate }}</dt><dd class="num">{{ tt.pv_wh | kwh }}</dd></div>
+          <div><dt><i class="sw load"></i>{{ 'energy.figures.load' | translate }}</dt><dd class="num">{{ tt.load_wh | kwh }}</dd></div>
+          <div><dt><i class="sw grid"></i>{{ 'energy.figures.import' | translate }}</dt><dd class="num">{{ tt.import_wh | kwh }}</dd></div>
+          <div><dt><i class="sw grid"></i>{{ 'energy.figures.export' | translate }}</dt><dd class="num">{{ tt.export_wh | kwh }}</dd></div>
+          <div><dt><i class="sw charge"></i>{{ 'energy.figures.charge' | translate }}</dt><dd class="num">{{ tt.charge_wh | kwh }}</dd></div>
+          <div><dt><i class="sw discharge"></i>{{ 'energy.figures.discharge' | translate }}</dt><dd class="num">{{ tt.discharge_wh | kwh }}</dd></div>
+          <div><dt>{{ 'energy.figures.gridCharge' | translate }}</dt><dd class="num">{{ tt.grid_charge_wh | kwh }}</dd></div>
+          @if (sm.chargers; as c) {
+            <div><dt><i class="sw chargers"></i>{{ 'energy.figures.chargers' | translate }}</dt><dd class="num">{{ c.energy_wh | kwh }}</dd></div>
+            <div><dt>{{ 'energy.figures.sessions' | translate }}</dt><dd class="num">{{ c.sessions }}</dd></div>
+          }
+        </dl>
+      } @else {
+        <gk-empty icon="cloud_off">{{ 'energy.noDataPeriod' | translate }}</gk-empty>
+      }
+
+      @if (sm.chargers) {
+        <h3 class="sub">{{ 'energy.balance.title' | translate }}</h3>
+        @if (balance(); as parts) {
+          <div class="bar" role="img" [attr.aria-label]="'energy.balance.title' | translate">
+            @for (p of parts; track p.kind) {
+              @if (p.share > 0) {<span [class]="'seg ' + p.kind" [style.flex-grow]="p.share"></span>}
+            }
+          </div>
+          <ul class="bar-legend">
+            @for (p of parts; track p.kind) {
+              <li>
+                <i [class]="'sw ' + p.kind"></i>{{ 'energy.balance.' + p.kind | translate }}
+                <span class="num">{{ p.share * 100 | pct }}</span>
+                <span class="num muted">{{ p.wh | kwh }}</span>
+              </li>
+            }
+          </ul>
+          @if (sm.balance!.unattributed_wh > 0) {
+            <p class="muted">{{ 'energy.balance.unattributed' | translate: { value: (sm.balance!.unattributed_wh | kwh) } }}</p>
+          }
+        } @else if (sm.balance_note) {
+          <p class="muted">{{ 'energy.balance.tooLong' | translate }}</p>
+        } @else {
+          <p class="muted">{{ 'energy.balance.none' | translate }}</p>
+        }
+      }
+    </section>
+  }
+}

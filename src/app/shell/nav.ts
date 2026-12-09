@@ -28,6 +28,7 @@ export const NAV: readonly NavSection[] = [
     entries: [
       { id: 'overview', labelKey: 'nav.overview', icon: 'space_dashboard', route: '/overview', access: 'staff', goto: 'o', keywords: 'dashboard live load sessions online errors' },
       { id: 'stations', labelKey: 'nav.stations', icon: 'ev_station', route: '/stations', access: 'staff', goto: 'p', keywords: 'chargers points' },
+      { id: 'energy', labelKey: 'nav.energy', icon: 'solar_power', route: '/energy', access: 'staff', goto: 'e', keywords: 'battery batteries pv solar grid soc gok' },
     ],
   },
   {

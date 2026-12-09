@@ -96,6 +96,12 @@ export const routes: Routes = [
       { path: 'log', loadComponent: () => import('./stations/station-log').then(m => m.StationLog) },
     ]
   },
+  {
+    path: 'energy',
+    loadComponent: () => import('./energy/energy').then(m => m.EnergyPage),
+    canActivate: [authGuard],
+    data: SCOPED
+  },
   { path: 'points', redirectTo: '/stations' },
   {
     path: 'privacy/:lang',

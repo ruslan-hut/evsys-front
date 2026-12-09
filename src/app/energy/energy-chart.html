@@ -1,0 +1,91 @@
+@let c = g();
+<div class="box" #box>
+  <svg [attr.viewBox]="'0 0 ' + c.W + ' ' + c.height" role="img" [attr.aria-label]="'energy.chart.label' | translate"
+    (mousemove)="move($event)" (mouseleave)="hoverT.set(null)">
+    <defs>
+      <clipPath [attr.id]="uid + 'out'">
+        <rect [attr.x]="PAD.left" [attr.y]="c.powerTop" [attr.width]="c.chartW" [attr.height]="c.zeroY - c.powerTop" />
+      </clipPath>
+      <clipPath [attr.id]="uid + 'in'">
+        <rect [attr.x]="PAD.left" [attr.y]="c.zeroY" [attr.width]="c.chartW" [attr.height]="c.powerBottom - c.zeroY" />
+      </clipPath>
+    </defs>
+
+    @for (tk of c.socTicks; track tk.v) {
+      <line class="grid" [attr.x1]="PAD.left" [attr.x2]="c.W - PAD.right" [attr.y1]="tk.y" [attr.y2]="tk.y" />
+      <text class="axis" [attr.x]="PAD.left - 6" [attr.y]="tk.y + 3" text-anchor="end">{{ tk.label }}</text>
+    }
+    <path class="soc-area" [attr.d]="c.socArea" />
+    <path class="soc-line" [attr.d]="c.socLine" />
+
+    <line class="zero" [attr.x1]="PAD.left" [attr.x2]="c.W - PAD.right" [attr.y1]="c.zeroY" [attr.y2]="c.zeroY" />
+    @for (tk of c.powerTicks; track $index) {
+      <text class="axis" [attr.x]="PAD.left - 6" [attr.y]="tk.y" text-anchor="end">{{ tk.label }}</text>
+    }
+    <path class="bat-out" [attr.d]="c.out" />
+    <path class="bat-in" [attr.d]="c.in" />
+    <path class="bat-line out" [attr.d]="c.battery" [attr.clip-path]="'url(#' + uid + 'out)'" />
+    <path class="bat-line in" [attr.d]="c.battery" [attr.clip-path]="'url(#' + uid + 'in)'" />
+    <path class="line pv" [attr.d]="c.pv" />
+    <path class="line grid-line" [attr.d]="c.grid" />
+    <path class="line load" [attr.d]="c.load" />
+    @if (c.chargers) {
+      <path class="line chargers" [attr.d]="c.chargers" />
+    }
+
+    <text class="lane" [attr.x]="PAD.left - 6" [attr.y]="c.coverageTop + COVERAGE_H" text-anchor="end">
+      {{ 'energy.chart.data' | translate }}
+    </text>
+    <rect class="cov-bed" [attr.x]="PAD.left" [attr.y]="c.coverageTop" [attr.width]="c.chartW" [attr.height]="COVERAGE_H" rx="2">
+      <title>{{ 'energy.chart.coverageHint' | translate }}</title>
+    </rect>
+    @for (r of c.coverage; track $index) {
+      <rect class="cov" [attr.x]="r.x" [attr.y]="c.coverageTop" [attr.width]="r.w" [attr.height]="COVERAGE_H" [attr.opacity]="r.o" />
+    }
+
+    @for (tk of c.timeTicks; track tk.t) {
+      <text class="axis" [attr.x]="c.x(tk.t)" [attr.y]="c.height - 6" text-anchor="middle">{{ tk.label }}</text>
+    }
+
+    @if (readout(); as r) {
+      <line class="cross" [attr.x1]="r.x" [attr.x2]="r.x" [attr.y1]="c.socTop - 4" [attr.y2]="c.coverageTop + COVERAGE_H" />
+    }
+  </svg>
+</div>
+
+<div class="readout" aria-live="polite">
+  @if (readout(); as r) {
+    <span class="num strong">{{ r.time }}</span>
+    @if (r.noData) {
+      <span class="muted">{{ 'energy.noData' | translate }}</span>
+    } @else {
+      <span class="num">{{ r.soc }} <span class="q">{{ 'energy.soc' | translate }}</span></span>
+      <span class="num">{{ r.pv }} <span class="q">{{ 'energy.pv' | translate }}</span></span>
+      <span class="num">{{ r.load }} <span class="q">{{ 'energy.load' | translate }}</span></span>
+      <span class="num">{{ r.battery }}
+        <span class="q">{{ (r.flow ? 'energy.flow.' + r.flow : 'energy.battery') | translate }}</span></span>
+      <span class="num">{{ r.grid }}
+        <span class="q">{{ (r.gridFlow ? 'energy.flow.' + r.gridFlow : 'energy.grid') | translate }}</span></span>
+      @if (r.chargers) {
+        <span class="num">{{ r.chargers }} <span class="q">{{ 'energy.chargers' | translate }}</span></span>
+      }
+      @if (r.coverage) {
+        <span class="warn">{{ 'energy.chart.partial' | translate: { value: r.coverage } }}</span>
+      }
+    }
+  } @else {
+    <span class="muted">{{ 'energy.chart.hoverHint' | translate }}</span>
+  }
+</div>
+
+<div class="legend">
+  <span><i class="sw soc"></i>{{ 'energy.soc' | translate }}</span>
+  <span><i class="sw pv"></i>{{ 'energy.pv' | translate }}</span>
+  <span><i class="sw load"></i>{{ 'energy.load' | translate }}</span>
+  <span><i class="sw grid"></i>{{ 'energy.chart.gridLegend' | translate }}</span>
+  <span><i class="sw out"></i>{{ 'energy.flow.discharge' | translate }}</span>
+  <span><i class="sw in"></i>{{ 'energy.flow.charge' | translate }}</span>
+  @if (chargers()) {
+    <span><i class="sw chargers"></i>{{ 'energy.chargers' | translate }}</span>
+  }
+</div>

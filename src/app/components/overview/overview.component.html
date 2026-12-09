@@ -108,3 +108,7 @@
 } @else if (failed()) {
   <gk-empty icon="cloud_off">{{ 'overview.loadFailed' | translate }}</gk-empty>
 }
+
+@if (scope.id()) {
+  <app-energy-card [location]="scope.id()" />
+}

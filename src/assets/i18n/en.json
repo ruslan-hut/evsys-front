@@ -1247,7 +1247,8 @@
       "clients": "Customers",
       "settings": "Settings",
       "logs": "Logs"
-    }
+    },
+    "energy": "Energy"
   },
   "shell": {
     "location": "Location",
@@ -1375,5 +1376,93 @@
     "body": "This console is for WattBrews staff. To charge your car, manage cards and see your sessions, use the WattBrews app with the same account.",
     "openApp": "Open WattBrews app",
     "signOut": "Sign out"
+  },
+  "energy": {
+    "subtitle": "Batteries, PV and grid of the objects",
+    "pickSite": "Objects with batteries or PV. Pick one, or choose an object in the switcher.",
+    "noSites": "No object has batteries or PV connected.",
+    "noSiteTitle": "No energy data",
+    "noSite": "{{name}} has no batteries or PV connected.",
+    "noLocation": "Serves no charging location",
+    "batteries": "Batteries: {{count}}",
+    "allSites": "All objects with energy",
+    "openGok": "Open in gok-pi",
+    "measured": "Measured",
+    "noData": "No data",
+    "noDataPeriod": "No data for this period.",
+    "unavailable": "The battery system does not answer. Readings are unknown, not zero.",
+    "soc": "Charge level",
+    "dischargeable": "{{value}} available",
+    "battery": "Battery",
+    "pv": "PV",
+    "grid": "Grid",
+    "load": "Site load",
+    "chargers": "Charging",
+    "sessionsNow": "Sessions now: {{count}}",
+    "alarms": "Alarms",
+    "alarmActive": "Active",
+    "alarmEnded": "Ended",
+    "history": "History",
+    "period": "Period",
+    "totals": "Totals for the period",
+    "coverage": "Data for {{value}} of the period",
+    "ranges": {
+      "24h": "24 h",
+      "7d": "7 days",
+      "30d": "30 days"
+    },
+    "state": {
+      "live": "Live",
+      "stale": "Not current",
+      "stalled": "Telemetry stalled",
+      "offline": "Offline",
+      "online": "Online"
+    },
+    "flow": {
+      "charge": "Charging",
+      "discharge": "Discharging",
+      "idle": "Idle",
+      "import": "Import",
+      "export": "Export"
+    },
+    "columns": {
+      "battery": "Battery",
+      "soc": "SoC",
+      "power": "Power",
+      "mode": "Mode",
+      "measured": "Measured"
+    },
+    "figures": {
+      "pv": "PV produced",
+      "load": "Site load",
+      "import": "Grid import",
+      "export": "Grid export",
+      "charge": "Battery charge",
+      "discharge": "Battery discharge",
+      "gridCharge": "Charged from grid",
+      "chargers": "Charging energy",
+      "sessions": "Sessions finished"
+    },
+    "balance": {
+      "title": "What the charging ran on",
+      "pv": "PV",
+      "battery": "Battery",
+      "grid": "Grid",
+      "unattributed": "{{value}} of charging fell in intervals without site data.",
+      "tooLong": "The balance is computed for periods of up to 31 days.",
+      "none": "No charging with site data in this period."
+    },
+    "chart": {
+      "label": "Charge level and powers over the period",
+      "data": "Data",
+      "coverageHint": "Intervals that had data; paler where only part of the interval did",
+      "hoverHint": "Point at the chart to read the values",
+      "partial": "data for {{value}} of the interval",
+      "gridLegend": "Grid (import +, export −)"
+    },
+    "card": {
+      "title": "Energy",
+      "open": "Details"
+    }
   }
 }
