@@ -27,10 +27,86 @@ marketing surface. The visual direction follows from that.
 
 ### Visual identity
 
-Slate/steel palette, IBM Plex Sans and IBM Plex Mono, tight spacing, small
-radii, near-flat elevation, and a dark "console" header surface that stays dark
-in both themes. Tabular numerals (`tnum`, `zero`) are on globally so meter
-values, IDs and currency align in columns.
+A light, flat console shared with gok-pi: a side menu on a pale background,
+white cards with a 1px border and no shadow, Fira Sans for text, Fira Sans
+Condensed for headings and labels, Fira Mono for IDs, timestamps and numbers.
+Tabular numerals (`tnum`, `zero`) are on globally so meter values, IDs and
+currency align in columns.
+
+---
+
+## Kit and Shell
+
+### The kit
+
+`src/app/kit/` is a copy of gok-pi's `web/ui/src/app/kit` at `d9f8865`. Every
+file starts with a comment naming its source. The two copies are synced **by
+hand, in both directions** — there is no shared package.
+
+- Fix a kit bug in both repos, or note it on the Pulso task that owns the work.
+- A change made only here must be noted on that task, so the next sync does not
+  lose it. Current local change: the `[gkShellTop]` slot in `shell.html`, which
+  holds the location switcher.
+- Import kit files directly (`kit/table`, `kit/badge`), not through the barrel.
+
+| Piece | Use |
+|---|---|
+| `gk-page-header` | The page's H1. `title`, `subtitle`; `[gkPageMeta]` slot beside the title (live/online badge); default content is the actions, right-aligned |
+| `gk-table` + `gkCell` | Every list. Inputs: `rows`, `columns`, `trackBy`, `compact`, `clickable`, `pageSize` (50), `total`/`page` for server paging, `loading`, `emptyText`, `rowClass`. Outputs: `rowClick`, `pageChange`. No sorting — order rows in the component |
+| `gk-badge` | Status words. `status`: `ok`, `active`, `warning`, `fault`, `offline` (+ `charge`, `discharge`, `grid`, `pv`); `[dot]` for a leading dot |
+| `gk-date-range` | The one period picker. ISO `[(start)]` / `[(end)]`, `label`. `toISODate` / `fromISODate` convert |
+| `gk-icon` | Icons from the sprite, `name` and `size` |
+| `gk-segmented`, `gk-time`, `gk-empty` | Segmented toggle, relative time, empty state |
+| Pipes | `kw`, `kwh`, `num`, `eur`, `pct`, `signed`, `gkDate` (`date`, `datetime`, `time`, `time-seconds`, `day-month`, `weekday`) |
+
+`TableColumn` is `{key, label, unit?, numeric?, width?, hideOnMobile?}`.
+Column labels come from `translate.stream([...])` through `toSignal` so they
+follow the language switch. On a phone the table turns each row into a card;
+`hideOnMobile` drops a column there.
+
+### The shell
+
+The menu is `src/app/shell/nav.ts` — sections, items, icons, roles. A page that
+is not in the menu must be reachable from one that is (the station page tabs,
+a row click, a back link). On a phone the menu is a drawer.
+
+Profile, theme, language, logout and legal links sit at the bottom of the menu.
+
+### Location switcher
+
+`LocationScope` (`shell/location-scope.ts`) is the console-wide location
+filter. The value lives in `?loc=` and localStorage; with neither, it is the
+profile's default location; `''` is the whole network.
+
+- A page opts in with route data `SCOPED`. Elsewhere (users, RFID, webhooks,
+  mail) the switcher is shown disabled.
+- Pages with a server filter pass `scope.id()` as `location_id` (reports,
+  transactions, logs). Pages without one filter on the client with
+  `scope.chargePointIds()` (station list, payment retries, smart charging).
+- Reload on change: `toObservable(computed(query))` → `debounceTime` →
+  `switchMap`, never a Load button.
+
+### Page anatomy
+
+```html
+<a class="back" routerLink="/users">            <!-- detail and form pages only -->
+  <gk-icon name="arrow_back" [size]="16" /> {{ 'nav.users' | translate }}
+</a>
+<gk-page-header [title]="…" [subtitle]="…">     <!-- always: the H1 -->
+  <button matButton="filled">…</button>          <!-- page actions -->
+</gk-page-header>
+<div class="filters">…</div>                     <!-- outline fields, gk-date-range -->
+<div class="progress">@if (loading()) { <mat-progress-bar mode="indeterminate" /> }</div>
+<section class="card card-flush">
+  <div class="card-header"><h2 class="card-title">…</h2></div>
+  <gk-table …>…</gk-table>
+</section>
+```
+
+- Content is left-aligned with the H1 — no centred `max-width` containers with
+  their own padding; the shell pads the page.
+- The progress slot keeps a fixed 4px height so the page does not jump.
+- `.card` is a padded surface, `.card-flush` an unpadded one for tables.
 
 ---
 
@@ -61,8 +137,8 @@ Prefer the named alias when one fits; reach for the primitive when it doesn't.
 |---|---|---|
 | `--radius-xs` | 3px | Inline chips, tight markers |
 | `--radius-sm` | 4px | Badges, small controls |
-| `--radius-md` | 6px | Cards, panels, dialogs |
-| `--radius-lg` | 8px | Large containers |
+| `--radius` | 8px | Cards, panels, dialogs |
+| `--radius-md`, `--radius-lg` | 8px | Aliases of `--radius` |
 | `--radius-pill` | 999px | Pill-shaped chips |
 | `--radius-circle` | 50% | Status dots, avatars |
 
@@ -79,8 +155,8 @@ Prefer the named alias when one fits; reach for the primitive when it doesn't.
 | `--text-base` | 14px | Body (matches `body` font-size) |
 | `--text-lg` | 16px | Subsection heading |
 | `--text-xl` | 18px | Section heading |
-| `--text-2xl` | 20px | Page title |
-| `--text-3xl` | 24px | Connector number |
+| `--text-2xl` | 22px | Page title |
+| `--text-3xl` | 28px | Connector number |
 | `--text-4xl` | 28px | Hero metric |
 
 | Token | Value |
@@ -94,9 +170,10 @@ Prefer the named alias when one fits; reach for the primitive when it doesn't.
 
 **Families**
 
-- `--font-sans` — IBM Plex Sans, Inter, system stack
-- `--font-display` — IBM Plex Sans (headings; `letter-spacing: -0.01em`, weight 600)
-- `--font-mono` — IBM Plex Mono, JetBrains Mono, SF Mono
+- `--font-sans` — Fira Sans, system stack
+- `--font-condensed` — Fira Sans Condensed (headings, card titles, section labels)
+- `--font-mono` — Fira Mono, SF Mono, Menlo
+- `--font-display` — alias of `--font-sans`, kept for older stylesheets
 
 Monospace is applied automatically to `.mono`, `code`, `kbd`, `samp`, `pre`,
 `.cell-id`, `.timestamp`, `.meter-value`, `.currency`, `.numeric` and
@@ -232,17 +309,23 @@ chart components apply these tokens through CSS instead (a CSS `fill` or
 `--color-action` / `--color-action-hover` for standard actions,
 `--color-action-warn` / `--color-action-warn-hover` for destructive ones.
 
-### Header surface
+### Status palette
 
-The header is a dark console surface in both themes.
+One palette for every status in the app, behind `gk-badge`:
 
-`--color-header-surface`, `--color-header-text`, `--color-header-text-muted`,
-`--color-header-border`, `--color-header-accent`, `--color-header-accent-2`
-(brand gradient second stop), `--color-header-on-accent`.
+| Status | Token (fg / bg) | Meaning |
+|---|---|---|
+| `ok` | `--status-ok` / `-bg` | Online, accepted, delivered |
+| `active` | `--status-active` / `-bg` | Charging, in progress, operator |
+| `warning` | `--status-warning` / `-bg` | Degraded, pending, not configured |
+| `fault` | `--status-fault` / `-bg` | Error, failed, admin |
+| `offline` | `--status-offline` / `-bg` | Offline, disabled, plain user |
 
-`ThemeService.applyTheme()` writes `--color-header-surface`'s value into the
-`<meta name="theme-color">` tag. If you change that token, change the service
-too — the values are duplicated by necessity.
+Map a domain value to a status in one exported function next to the component
+(`connectorStatus`, `levelStatus`, `roleStatus`, `uptimeStatus`) and test it.
+
+`ThemeService.applyTheme()` writes the page background (`--color-bg`) into
+`<meta name="theme-color">`; the values are duplicated there by necessity.
 
 ---
 
@@ -302,23 +385,12 @@ stylesheet is the thing this bridge exists to prevent.
 
 ### Lists
 
-**Desktop — Material table**
-- `mat-table` with `mat-sort` for sortable columns
-- Wrap in `.table-responsive` for horizontal scroll
-- Keep columns concise; tooltips for overflow text
-
-**Mobile — expansion panels**
-- `mat-accordion` with `mat-expansion-panel`
-- Header: primary identifier + key value/badge
-- Description: timestamp or secondary info
-- Expanded: label/value detail rows
-- Actions at the bottom, separated by a top border
-
-**Common**
-- Filter bar: `mat-form-field` with a clear button, above the list
-- Add button: `mat-raised-button color="primary"` with icon
-- Paginator below the list — mobile `[10, 25, 50]` without first/last, desktop
-  `[10, 50, 100]` with them
+- `gk-table` for every list, inside `<section class="card card-flush">`.
+- 50 rows per page — the table's default. With server paging, pass `total`
+  and `page` and handle `pageChange`.
+- A text filter and a count (`users.count`, `logs.count`…) above the table.
+- A row with one obvious destination is `[clickable]="true"` + `(rowClick)`.
+- Don't write a second mobile layout — the table already collapses to cards.
 
 ### Row and card actions
 
@@ -391,23 +463,18 @@ beside the transaction id as a plain `mat-icon` with a tooltip.
 such as a panel's refresh button. **Do not** use `color="warn"` on icon buttons
 in lists — too aggressive.
 
-### Filter clear buttons
-
-Use `.filter-clear-btn` on the `matSuffix` clear button for a muted appearance.
-
 ### Cards
 
-- `mat-card` for detail views and forms
-- Margin `var(--card-margin)` (10px), radius `var(--card-border-radius)` (6px)
-- Cards get a 1px `--color-border-light` border and `--elevation-1` globally —
-  don't add your own border or shadow
-- `mat-divider` to separate sections within a card
+- `.card` / `.card-flush` sections with `.card-header` and `h2.card-title`.
+  Older pages still use `mat-card`, bridged to the same look.
+- No outer margin of their own; stack them with the parent's `gap`.
+- Don't add borders or shadows — the surface already has one 1px border.
 
 ### Forms
 
-- `appearance="outline"` on form fields
+- Outline fields (the app default — no `appearance` attribute needed)
 - Group related fields under headings
-- Submit `mat-raised-button color="primary"`, cancel `mat-button`
+- Submit `matButton="filled"`, cancel `matButton`
 - Actions at the bottom, right-aligned
 - Layout helpers: `.form-grid`, `.form-row`, `.form-row--inline`,
   `.form-row-two-col`
@@ -447,16 +514,17 @@ horizontally with snap points when there are more connectors than fit.
 
 ### Badges
 
-```css
-.status-badge {
-  display: inline-block;
-  padding: var(--space-05) var(--spacing-sm);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-2xs);
-  font-weight: var(--weight-semibold);
-  text-transform: uppercase;
-}
-```
+`<gk-badge status="…">` and nothing else; see the status palette. Don't write a
+`.status-badge` or a role-coloured span.
+
+### Dates and numbers
+
+- One period picker: `gk-date-range`. No `mat-date-range-input` in pages, no
+  preset menus.
+- Dates through `gkDate`, energy through `kwh`, power through `kw`, money
+  through `eur` (`payment_amount` is in cents — divide first).
+- Log timestamps come in two formats (`YYYY-MM-DD HH:mm:ss` and
+  `DD-MM-YYYY HH:mm:ss`); run them through `logTime()` before any pipe.
 
 ---
 
@@ -546,16 +614,13 @@ interface, not an accessibility afterthought.
 
 | Name | Width | Layout |
 |---|---|---|
-| Mobile | < 600px | Single column, accordion lists |
+| Mobile | < 600px | Single column; menu as a drawer; tables as cards |
 | Tablet portrait | 600–899px | Transitional |
 | Tablet landscape | 900–1199px | Two column where useful |
 | Desktop | ≥ 1200px | Full tables |
 
-```typescript
-isMobile$ = this.breakpointObserver
-  .observe([Breakpoints.Handset, Breakpoints.TabletPortrait])
-  .pipe(map(result => result.matches));
-```
+Lists need no breakpoint code — `gk-table` and the shell handle it. Use
+`BreakpointObserver` only for a layout change the kit doesn't cover.
 
 Utilities: `.hide-mobile`, `.hide-desktop`.
 
@@ -601,14 +666,19 @@ see `chargepoint-list` for the reference implementation.
 }
 ```
 
-**Everything else uses an indeterminate progress bar** as the first element of
-the component:
+**Everything else uses an indeterminate progress bar** in a fixed-height slot
+under the header, so nothing below it moves:
 
 ```html
-@if (loading) {
-  <div><mat-progress-bar mode="indeterminate" /></div>
-}
+<div class="progress">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>
 ```
+
+Pass `[loading]` to `gk-table` too, so it holds back the empty-state text until
+the first answer arrives.
 
 **Do not** use `mat-spinner` for page or component loading — spinners are for
 inline micro-interactions only. Two components still violate this
@@ -686,6 +756,11 @@ don't add more.
 
 ## Checklist for New Components
 
+- [ ] `gk-page-header` H1; back link on detail and form pages
+- [ ] Lists on `gk-table`, statuses on `gk-badge`, periods on `gk-date-range`
+- [ ] Route data `SCOPED` and a `location_id` / client filter if the data
+      belongs to a location
+- [ ] Labels in en and es
 - [ ] Tokens for colour, spacing, radius, type and icon size — no raw values
 - [ ] `ChangeDetectionStrategy.OnPush`
 - [ ] Mobile and desktop layouts where applicable
@@ -707,12 +782,15 @@ don't add more.
 
 ## Reference Implementations
 
-- **List with filters**: `transactions-list.component`
-- **Mobile accordion**: `users.component`
+- **List with server filters and paging**: `transactions-list.component`
+- **List with client filter and row actions**: `users.component`
+- **Log view with period and CSV export**: `logs/server-log`
+- **Report following the location switcher**: `reports/power-analysis`
+- **Page with tabs**: `stations/station`
 - **Detail view**: `transaction-detail.component`
 - **Edit form**: `user-edit.component`
 
 ---
 
-*Last updated: August 2026 — rewritten against `src/styles.css` after the
-design-token and Material-theme migration.*
+*Last updated: December 2026 — side-menu shell, gok-pi kit, location switcher
+(P-183).*
