@@ -98,17 +98,6 @@
   </mat-card-content>
 </mat-card>
 
-<mat-card (click)="openPaymentMethods()">
-  <mat-card-header>
-    <mat-card-title class="title-with-icon">
-      <mat-icon>payment</mat-icon> {{ 'userProfile.paymentMethods' | translate }}
-    </mat-card-title>
-  </mat-card-header>
-  <mat-card-content>
-    {{ 'userProfile.paymentMethodsDescription' | translate }}
-  </mat-card-content>
-</mat-card>
-
 <div class="profile-actions">
   <button mat-button (click)="back()">{{ 'userProfile.close' | translate }}</button>
   <button mat-raised-button color="warn" (click)="logout()">

@@ -151,14 +151,11 @@ describe('ShortcutService', () => {
       expect(service.availableCommands().map(c => c.id)).toContain('ai');
     });
 
-    it('hides admin-only commands from a plain user', () => {
+    it('lists nothing for a plain user, who has no console', () => {
       account.isAdmin = false;
       account.isOperator = false;
-      const commands = service.availableCommands();
 
-      expect(commands.every(c => !c.adminOnly && !c.adminRoleOnly)).toBe(true);
-      expect(commands.map(c => c.id)).toContain('stations');
-      expect(commands.map(c => c.id)).not.toContain('users');
+      expect(service.availableCommands()).toEqual([]);
     });
   });
 });

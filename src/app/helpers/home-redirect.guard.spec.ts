@@ -8,20 +8,21 @@ import { AccountService } from '../service/account.service';
 import { LocalStorageService } from '../service/local-storage.service';
 
 interface Scenario {
+  signedIn?: boolean;
   isAdmin?: boolean;
   isOperator?: boolean;
   startPage?: string | null;
 }
 
 /** Runs the guard and resolves to the path it redirects to. */
-async function redirectTarget({isAdmin = false, isOperator = false, startPage = null}: Scenario) {
+async function redirectTarget({signedIn = true, isAdmin = false, isOperator = false, startPage = null}: Scenario) {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       {
         provide: AccountService,
-        useValue: { authReady$: of(true), isAdmin, isOperator }
+        useValue: { authReady$: of(true), userValue: signedIn ? {} : null, isAdmin, isOperator }
       },
       { provide: LocalStorageService, useValue: { getStartPage: () => startPage } }
     ]
@@ -46,8 +47,13 @@ describe('homeRedirectGuard', () => {
     expect(await redirectTarget({ isOperator: true })).toBe('/overview');
   });
 
-  it('sends a plain user with no stored page to the charge points', async () => {
-    expect(await redirectTarget({})).toBe('/stations');
+  it('sends a signed-in user who is not staff to the staff-only notice', async () => {
+    expect(await redirectTarget({})).toBe('/staff-only');
+    expect(await redirectTarget({ startPage: '/stations' })).toBe('/staff-only');
+  });
+
+  it('sends to login when nobody is signed in', async () => {
+    expect(await redirectTarget({ signedIn: false })).toBe('/account/login');
   });
 
   it('honours a stored page the role is allowed to open', async () => {
@@ -59,22 +65,10 @@ describe('homeRedirectGuard', () => {
   it('maps a start page saved before the menu moved to its new address', async () => {
     expect(await redirectTarget({ isAdmin: true, startPage: '/reports' })).toBe('/analytics/availability');
     expect(await redirectTarget({ isOperator: true, startPage: '/dashboard' })).toBe('/analytics/consumption');
-    expect(await redirectTarget({ startPage: '/points' })).toBe('/stations');
-  });
-
-  it('ignores a stored admin page for a plain user and falls back', async () => {
-    // /reports is admin-only; a user who once held the role must not be sent there.
-    expect(await redirectTarget({ startPage: '/reports' })).toBe('/stations');
-    expect(await redirectTarget({ startPage: '/dashboard' })).toBe('/stations');
-    expect(await redirectTarget({ startPage: '/overview' })).toBe('/stations');
+    expect(await redirectTarget({ isAdmin: true, startPage: '/points' })).toBe('/stations');
   });
 
   it('ignores a stored page that is not a known destination', async () => {
     expect(await redirectTarget({ isAdmin: true, startPage: '/nonsense' })).toBe('/overview');
-    expect(await redirectTarget({ startPage: '/nonsense' })).toBe('/stations');
-  });
-
-  it('lets a plain user keep /stations, the one page they share with admins', async () => {
-    expect(await redirectTarget({ startPage: '/stations' })).toBe('/stations');
   });
 });

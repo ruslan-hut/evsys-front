@@ -1,0 +1,29 @@
+.staff-only {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+.staff-only-card {
+  width: 100%;
+  max-width: 520px;
+  margin-top: var(--space-4);
+}
+
+.staff-only-card mat-card-header {
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+.staff-only-card mat-card-subtitle {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+.staff-only-icon {
+  font-size: 40px;
+  width: 40px;
+  height: 40px;
+  color: var(--color-primary);
+}

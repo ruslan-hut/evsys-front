@@ -139,7 +139,6 @@ export class ChargepointListComponent implements OnInit, OnDestroy {
   readonly isFiltered = computed(() => this.query().trim() !== '' || this.statusFilter() !== 'all');
 
   ngOnInit(): void {
-    this.redirectToChargePointScreen();
     if (this.staff || this.localStorageService.getAlwaysLoadAllChargers()) {
       this.loadFullList();
     } else {
@@ -268,15 +267,6 @@ export class ChargepointListComponent implements OnInit, OnDestroy {
           const rank = this.attentionRank(a) - this.attentionRank(b);
           return rank !== 0 ? rank : (a.title || '').localeCompare(b.title || '');
         });
-    }
-  }
-
-  redirectToChargePointScreen(): void {
-    const redirectUrl = this.localStorageService.getRedirectUrl();
-    if (redirectUrl) {
-      this.router.navigate(['new-transactions'], {
-        queryParams: { charge_point_id: redirectUrl.charge_point_id, connector_id: redirectUrl.connector_id }
-      });
     }
   }
 }

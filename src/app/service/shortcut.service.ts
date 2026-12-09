@@ -35,7 +35,7 @@ const COMMANDS: Command[] = [
     adminOnly: entry.access === 'staff',
     adminRoleOnly: entry.access === 'admin',
   }))),
-  { id: 'profile', labelKey: 'shortcuts.commands.profile', groupKey: 'shortcuts.groups.account', icon: 'account_circle', route: '/user-profile', keywords: 'theme language appearance' },
+  { id: 'profile', labelKey: 'shortcuts.commands.profile', groupKey: 'shortcuts.groups.account', icon: 'account_circle', route: '/user-profile', keywords: 'theme language appearance', adminOnly: true },
 ];
 
 /** How long after `g` the second key still counts as part of the sequence. */

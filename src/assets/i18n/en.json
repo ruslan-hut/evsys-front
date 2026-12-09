@@ -91,8 +91,7 @@
       "body": "If you have login and password, sign in here. To create new account using invite code, press Sign Up.",
       "usernamePlaceholder": "Username",
       "passwordPlaceholder": "Password",
-      "signIn": "Sign In",
-      "signUp": "Sign Up"
+      "signIn": "Sign In"
     },
     "errors": {
       "invalidInput": "Invalid input",
@@ -167,14 +166,11 @@
   },
   "userProfile": {
     "title": "Profile",
-    "noPaymentMethods": "No payment methods configured",
     "appearance": "Appearance",
     "theme": "Theme",
     "startPage": "Start Page",
     "chargers": "Chargers",
     "alwaysLoadAll": "Always load all chargers",
-    "paymentMethods": "Payment Methods",
-    "paymentMethodsDescription": "View, add, edit and delete payment methods",
     "close": "Close",
     "logout": "Logout",
     "language": "Language",
@@ -275,25 +271,6 @@
     },
     "transactionStopped": "Transaction stopped"
   },
-  "transactionScreen": {
-    "status": "Status:",
-    "startTime": "Start time:",
-    "duration": "Duration:",
-    "power": "Power:",
-    "consumed": "Consumed:",
-    "kwh": "kWh",
-    "price": "Price:",
-    "currency": "€",
-    "battery": "Battery:",
-    "stop": "Stop",
-    "close": "Close",
-    "online": "Charger is online",
-    "offline": "Charger is offline",
-    "stopDialog": {
-      "title": "Stop transaction",
-      "areYouSure": "Are you sure?"
-    }
-  },
   "connectorActions": {
     "start": "Start",
     "stop": "Stop",
@@ -302,9 +279,7 @@
     "startTitle": "Start",
     "stopTitle": "Stop",
     "unlockTitle": "Unlock",
-    "addPaymentTitle": "Add Payment Method",
-    "addPaymentContent": "You need to add a payment method to start a transaction",
-    "addPaymentButton": "Add Payment Method",
+    "noPaymentMethod": "No valid payment card on your account. Add one in the WattBrews app (app.wattbrews.me) to start a session.",
     "transactionStarted": "Transaction started",
     "transactionStopped": "Transaction stopped",
     "connectorUnlocked": "Connector unlocked"
@@ -772,20 +747,6 @@
     "emailInvalid": "Please enter a valid email",
     "usernameExists": "Username already exists or invalid data"
   },
-  "register": {
-    "title": "Register new user",
-    "name": "First, Last Name",
-    "username": "Username",
-    "password": "Password",
-    "inviteCode": "Invite code",
-    "signUp": "Sign Up",
-    "errors": {
-      "invalidInput": "Invalid input",
-      "usernameExists": "Username already exists",
-      "registerFailed": "Failed to register, please try again later",
-      "registerFailedUnknown": "Failed to register, unknown error ({{status}})"
-    }
-  },
   "chargepointForm": {
     "title": "Title",
     "accessType": "Access type",
@@ -813,17 +774,6 @@
     "close": "Close",
     "reload": "Reload"
   },
-  "chargepointScreen": {
-    "connector": "Connector:",
-    "paymentMethod": "Payment method:",
-    "addPaymentMethod": "Add payment method",
-    "cost": "Cost:",
-    "perKwh": "€/kWh",
-    "start": "Start",
-    "close": "Close",
-    "alertTitle": "Alert",
-    "connectorUnavailable": "Connector is not available"
-  },
   "tariff": {
     "title": "Roaming Tariffs",
     "updatedBy": "Updated by H2PLT on",
@@ -836,27 +786,8 @@
     },
     "footer": "Excluding tax per kWh…"
   },
-  "promo": {
-    "noChargePoints": "No charge points available",
-    "start": "Start",
-    "stop": "Stop",
-    "unlock": "Unlock",
-    "close": "Close",
-    "dialogTitle": "Promo code",
-    "newCode": "New code",
-    "cancel": "Cancel",
-    "pay": "Pay",
-    "enterNewCode": "Please enter a new promo code.",
-    "invalidCode": "Your promo code: {{code}} is not valid. Please enter a new one, or pay as usual."
-  },
   "offlineBanner": {
     "offline": "You are offline"
-  },
-  "promoDialog": {
-    "title": "Enter promo code",
-    "placeholder": "Promo code",
-    "cancel": "Cancel",
-    "confirm": "Confirm"
   },
   "connectorForm": {
     "id": "ID:",
@@ -877,7 +808,6 @@
     "loadTagData": "Failed to load tag data",
     "correctFormErrors": "Please correct the form errors",
     "saveTagFailed": "Failed to save tag",
-    "deletePaymentMethod": "Failed to delete payment method",
     "loadUserData": "Failed to load user data",
     "passwordRequired": "Password is required for new users",
     "deleteUser": "Failed to delete user",
@@ -1438,5 +1368,12 @@
       "level": "Level",
       "category": "Category"
     }
+  },
+  "staffOnly": {
+    "title": "Console for staff",
+    "signedInAs": "Signed in as {{user}}",
+    "body": "This console is for WattBrews staff. To charge your car, manage cards and see your sessions, use the WattBrews app with the same account.",
+    "openApp": "Open WattBrews app",
+    "signOut": "Sign out"
   }
 }

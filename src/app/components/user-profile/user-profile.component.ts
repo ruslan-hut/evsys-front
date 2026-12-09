@@ -2,7 +2,6 @@ import { Component, ChangeDetectionStrategy, DestroyRef, inject, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 import { Location } from '@angular/common';
-import { Router } from '@angular/router';
 import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
@@ -43,7 +42,6 @@ import { PageHeader } from '../../kit/page-header';
   styleUrl: './user-profile.component.css'
 })
 export class UserProfileComponent {
-  private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly accountService = inject(AccountService);
   private readonly themeService = inject(ThemeService);
@@ -117,10 +115,6 @@ export class UserProfileComponent {
 
   onLanguageChange(lang: AppLanguage): void {
     this.languageService.setLanguage(lang);
-  }
-
-  openPaymentMethods(): void {
-    this.router.navigate(['/payment-methods']).then(() => {});
   }
 
   back(): void {

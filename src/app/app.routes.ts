@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { adminGuard, authGuard } from "./helpers/auth.guard";
+import { adminGuard, authGuard, notStaffGuard } from "./helpers/auth.guard";
 import { homeRedirectGuard } from "./helpers/home-redirect.guard";
 import { SCOPED } from './shell/location-scope';
 
@@ -80,6 +80,7 @@ export const routes: Routes = [
   {
     path: 'stations',
     loadComponent: () => import('./components/chargepoint-list/chargepoint-list.component').then(m => m.ChargepointListComponent),
+    canActivate: [authGuard],
     data: SCOPED
   },
   {
@@ -128,8 +129,9 @@ export const routes: Routes = [
     loadComponent: () => import('./components/oauth-consent/oauth-consent.component').then(m => m.OAuthConsentComponent)
   },
   {
-    path: 'account/register',
-    loadComponent: () => import('./components/user/register/register.component').then(m => m.RegisterComponent)
+    path: 'staff-only',
+    loadComponent: () => import('./staff-only/staff-only').then(m => m.StaffOnly),
+    canActivate: [notStaffGuard]
   },
   {
     path: '',
@@ -146,28 +148,9 @@ export const routes: Routes = [
   },
   { path: 'points-info', redirectTo: ({ url }) => `/stations/${url[0]?.parameters['id'] ?? ''}` },
   {
-    path: 'promo',
-    loadComponent: () => import('./components/promo-list/promo-list.component').then(m => m.PromoListComponent)
-  },
-  {
-    path: 'promo-point',
-    loadComponent: () => import('./components/promo/promo.component').then(m => m.PromoComponent)
-  },
-  {
     path: 'user-profile',
-    loadComponent: () => import('./components/user-profile/user-profile.component').then(m => m.UserProfileComponent)
-  },
-  {
-    path: 'payment-methods',
-    loadComponent: () => import('./components/user-profile/payment-method-list/payment-method-list.component').then(m => m.PaymentMethodListComponent)
-  },
-  {
-    path: 'new-transactions',
-    loadComponent: () => import('./components/chargepoint-screen/chargepoint-screen.component').then(m => m.ChargepointScreenComponent)
-  },
-  {
-    path: 'current-transaction',
-    loadComponent: () => import('./components/transaction-screen/transaction-screen.component').then(m => m.TransactionScreenComponent)
+    loadComponent: () => import('./components/user-profile/user-profile.component').then(m => m.UserProfileComponent),
+    canActivate: [authGuard]
   },
   {
     path: 'overview',
@@ -220,7 +203,8 @@ export const routes: Routes = [
   },
   {
     path: 'roaming-tariff',
-    loadComponent: () => import('./components/tariff/tariff.component').then(m => m.TariffComponent)
+    loadComponent: () => import('./components/tariff/tariff.component').then(m => m.TariffComponent),
+    canActivate: [authGuard]
   },
   {
     path: 'mail-subscriptions',
@@ -238,4 +222,6 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: SCOPED
   },
+  // Unknown addresses, including the removed driver pages, go home, where the role decides.
+  { path: '**', redirectTo: '' },
 ];

@@ -27,7 +27,7 @@ export const NAV: readonly NavSection[] = [
     id: 'main',
     entries: [
       { id: 'overview', labelKey: 'nav.overview', icon: 'space_dashboard', route: '/overview', access: 'staff', goto: 'o', keywords: 'dashboard live load sessions online errors' },
-      { id: 'stations', labelKey: 'nav.stations', icon: 'ev_station', route: '/stations', access: 'all', goto: 'p', keywords: 'chargers points' },
+      { id: 'stations', labelKey: 'nav.stations', icon: 'ev_station', route: '/stations', access: 'staff', goto: 'p', keywords: 'chargers points' },
     ],
   },
   {

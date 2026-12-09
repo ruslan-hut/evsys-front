@@ -8,11 +8,9 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dial
 import { TimeService } from '../../service/time.service';
 import { AccountService } from '../../service/account.service';
 import { CSService } from '../../service/cs.service';
-import { environment } from '../../../environments/environment';
 import { User } from '../../models/user';
 import { ErrorService } from '../../service/error.service';
 import { ChargepointService } from '../../service/chargepoint.service';
-import { Router } from '@angular/router';
 import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelActionRow } from '@angular/material/expansion';
 import { MatButton } from '@angular/material/button';
 
@@ -30,7 +28,6 @@ export class ConnectorInfoComponent implements OnInit, OnDestroy {
   private readonly errorService = inject(ErrorService);
   private readonly chargePointService = inject(ChargepointService);
   private readonly accountService = inject(AccountService);
-  private readonly router = inject(Router);
   readonly dialog = inject(MatDialog);
   readonly timeService = inject(TimeService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -106,10 +103,10 @@ export class ConnectorInfoComponent implements OnInit, OnDestroy {
             if (hasPaymentMethod) {
               this.startConnector(connector);
             } else {
-              this.addPaymentMethod();
+              this.noPaymentMethod();
             }
           } else {
-            this.addPaymentMethod();
+            this.noPaymentMethod();
           }
         });
       }
@@ -133,36 +130,9 @@ export class ConnectorInfoComponent implements OnInit, OnDestroy {
     return false;
   }
 
-  addPaymentMethod(): void {
-    const dialogData: DialogData = {
-      title: this.translate.instant('connectorActions.addPaymentTitle'),
-      content: this.translate.instant('connectorActions.addPaymentContent'),
-      buttonYes: this.translate.instant('connectorActions.addPaymentButton'),
-      buttonNo: this.translate.instant('connectorActions.close'),
-      checkboxes: []
-    };
-
-    const dialogRef = this.dialog.open(BasicDialogComponent, {
-      width: '100%',
-      maxWidth: '400px',
-      data: dialogData,
-    });
-
-    dialogRef.afterClosed().pipe(
-      takeUntil(this.destroy$)
-    ).subscribe(result => {
-      if (result === 'yes') {
-        this.dialog.closeAll();
-        this.router.navigate(['/payment-methods']).then(() => {
-          if (!result) {
-            if (environment.debug) {
-              console.log(result);
-            }
-            this.errorService.handle(this.translate.instant('errors.deletePaymentMethod'));
-          }
-        });
-      }
-    });
+  /** Starting charges the staff member's own card, which is added in the driver app, not here. */
+  private noPaymentMethod(): void {
+    this.errorService.handle(this.translate.instant('connectorActions.noPaymentMethod'));
   }
 
   startConnector(connector: Connector): void {

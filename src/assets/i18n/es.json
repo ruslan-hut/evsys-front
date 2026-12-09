@@ -91,8 +91,7 @@
       "body": "Si tienes usuario y contraseña, inicia sesión aquí. Para crear una cuenta con código de invitación, pulsa Registrarse.",
       "usernamePlaceholder": "Usuario",
       "passwordPlaceholder": "Contraseña",
-      "signIn": "Iniciar sesión",
-      "signUp": "Registrarse"
+      "signIn": "Iniciar sesión"
     },
     "errors": {
       "invalidInput": "Entrada no válida",
@@ -167,14 +166,11 @@
   },
   "userProfile": {
     "title": "Perfil",
-    "noPaymentMethods": "No hay métodos de pago configurados",
     "appearance": "Apariencia",
     "theme": "Tema",
     "startPage": "Página de inicio",
     "chargers": "Cargadores",
     "alwaysLoadAll": "Cargar siempre todos los cargadores",
-    "paymentMethods": "Métodos de pago",
-    "paymentMethodsDescription": "Consultar, añadir, editar y eliminar métodos de pago",
     "close": "Cerrar",
     "logout": "Cerrar sesión",
     "language": "Idioma",
@@ -275,25 +271,6 @@
     },
     "transactionStopped": "Transacción detenida"
   },
-  "transactionScreen": {
-    "status": "Estado:",
-    "startTime": "Hora de inicio:",
-    "duration": "Duración:",
-    "power": "Potencia:",
-    "consumed": "Consumido:",
-    "kwh": "kWh",
-    "price": "Precio:",
-    "currency": "€",
-    "battery": "Batería:",
-    "stop": "Detener",
-    "close": "Cerrar",
-    "online": "Cargador en línea",
-    "offline": "Cargador fuera de línea",
-    "stopDialog": {
-      "title": "Detener transacción",
-      "areYouSure": "¿Estás seguro?"
-    }
-  },
   "connectorActions": {
     "start": "Iniciar",
     "stop": "Detener",
@@ -302,9 +279,7 @@
     "startTitle": "Iniciar",
     "stopTitle": "Detener",
     "unlockTitle": "Desbloquear",
-    "addPaymentTitle": "Añadir método de pago",
-    "addPaymentContent": "Necesitas añadir un método de pago para iniciar una transacción",
-    "addPaymentButton": "Añadir método de pago",
+    "noPaymentMethod": "Tu cuenta no tiene una tarjeta de pago válida. Añádela en la app WattBrews (app.wattbrews.me) para iniciar una sesión.",
     "transactionStarted": "Transacción iniciada",
     "transactionStopped": "Transacción detenida",
     "connectorUnlocked": "Conector desbloqueado"
@@ -772,20 +747,6 @@
     "emailInvalid": "Introduce un correo válido",
     "usernameExists": "El usuario ya existe o los datos no son válidos"
   },
-  "register": {
-    "title": "Registrar nuevo usuario",
-    "name": "Nombre y apellidos",
-    "username": "Usuario",
-    "password": "Contraseña",
-    "inviteCode": "Código de invitación",
-    "signUp": "Registrarse",
-    "errors": {
-      "invalidInput": "Entrada no válida",
-      "usernameExists": "El usuario ya existe",
-      "registerFailed": "No se pudo registrar, inténtalo de nuevo más tarde",
-      "registerFailedUnknown": "No se pudo registrar, error desconocido ({{status}})"
-    }
-  },
   "chargepointForm": {
     "title": "Título",
     "accessType": "Tipo de acceso",
@@ -813,17 +774,6 @@
     "close": "Cerrar",
     "reload": "Recargar"
   },
-  "chargepointScreen": {
-    "connector": "Conector:",
-    "paymentMethod": "Método de pago:",
-    "addPaymentMethod": "Añadir método de pago",
-    "cost": "Coste:",
-    "perKwh": "€/kWh",
-    "start": "Iniciar",
-    "close": "Cerrar",
-    "alertTitle": "Aviso",
-    "connectorUnavailable": "El conector no está disponible"
-  },
   "tariff": {
     "title": "Tarifas de roaming",
     "updatedBy": "Actualizado por H2PLT el",
@@ -836,27 +786,8 @@
     },
     "footer": "Impuestos excluidos por kWh…"
   },
-  "promo": {
-    "noChargePoints": "No hay puntos de carga disponibles",
-    "start": "Iniciar",
-    "stop": "Detener",
-    "unlock": "Desbloquear",
-    "close": "Cerrar",
-    "dialogTitle": "Código promocional",
-    "newCode": "Nuevo código",
-    "cancel": "Cancelar",
-    "pay": "Pagar",
-    "enterNewCode": "Introduce un nuevo código promocional.",
-    "invalidCode": "Tu código promocional: {{code}} no es válido. Introduce uno nuevo o paga como de costumbre."
-  },
   "offlineBanner": {
     "offline": "Estás sin conexión"
-  },
-  "promoDialog": {
-    "title": "Introduce el código promocional",
-    "placeholder": "Código promocional",
-    "cancel": "Cancelar",
-    "confirm": "Confirmar"
   },
   "connectorForm": {
     "id": "ID:",
@@ -877,7 +808,6 @@
     "loadTagData": "No se pudieron cargar los datos de la tarjeta",
     "correctFormErrors": "Corrige los errores del formulario",
     "saveTagFailed": "No se pudo guardar la tarjeta",
-    "deletePaymentMethod": "No se pudo eliminar el método de pago",
     "loadUserData": "No se pudieron cargar los datos del usuario",
     "passwordRequired": "La contraseña es obligatoria para nuevos usuarios",
     "deleteUser": "No se pudo eliminar el usuario",
@@ -1438,5 +1368,12 @@
       "level": "Nivel",
       "category": "Categoría"
     }
+  },
+  "staffOnly": {
+    "title": "Consola para el personal",
+    "signedInAs": "Sesión iniciada como {{user}}",
+    "body": "Esta consola es para el personal de WattBrews. Para cargar tu coche, gestionar tarjetas y ver tus sesiones, usa la app de WattBrews con la misma cuenta.",
+    "openApp": "Abrir la app WattBrews",
+    "signOut": "Cerrar sesión"
   }
 }

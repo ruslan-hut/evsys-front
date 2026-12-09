@@ -22,14 +22,14 @@ import { Segmented } from './kit/segmented';
 import { NavItem, Shell } from './kit/shell';
 import { NAV, canSee } from './shell/nav';
 import { LocationSwitcher } from './shell/location-switcher';
+import { isStaff } from './helpers/auth.guard';
 
 // Routes that render without the console frame
-const BARE_ROUTES = ['/account/login', '/account/register', '/oauth/authorize'];
+const BARE_ROUTES = ['/account/login', '/oauth/authorize', '/staff-only'];
 
 // Routes that don't require authentication
 const PUBLIC_ROUTES = [
   '/account/login',
-  '/account/register',
   '/privacy',
   '/terms',
   '/company-info'
@@ -90,15 +90,12 @@ export class AppComponent implements OnInit {
     initialValue: 0,
   });
 
-  /** The console frame wraps every signed-in page except the sign-in flows. */
+  protected readonly staff = computed(() => isStaff(this.user()));
+
+  /** The console frame wraps every page a staff member opens, except the sign-in flows. */
   protected readonly framed = computed(() => {
     const path = this.url().split('?')[0];
-    return !!this.user() && !BARE_ROUTES.some((r) => path.startsWith(r));
-  });
-
-  protected readonly staff = computed(() => {
-    const role = this.user()?.role;
-    return role === environment.admin || role === environment.operator;
+    return this.staff() && !BARE_ROUTES.some((r) => path.startsWith(r));
   });
 
   protected readonly displayName = computed(() => {
@@ -191,8 +188,8 @@ export class AppComponent implements OnInit {
   }
 
   onKeydown(event: KeyboardEvent): void {
-    // Shortcuts are for signed-in operators; the login screen keeps its keys.
-    if (!this.accountService.userValue) {
+    // Shortcuts are for signed-in staff; the login screen keeps its keys.
+    if (!this.staff()) {
       return;
     }
     if (this.shortcuts.handleKeydown(event)) {

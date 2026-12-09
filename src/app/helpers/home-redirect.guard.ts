@@ -4,8 +4,7 @@ import { AccountService } from '../service/account.service';
 import { LocalStorageService } from '../service/local-storage.service';
 import { map, take } from 'rxjs/operators';
 
-const ADMIN_OPERATOR_PAGES = ['/overview', '/stations', '/analytics/consumption', '/analytics/availability', '/log/system'];
-const USER_PAGES = ['/stations'];
+const START_PAGES = ['/overview', '/stations', '/analytics/consumption', '/analytics/availability', '/log/system'];
 
 /** Start pages saved before the menu was restructured. */
 const LEGACY_START_PAGES: Record<string, string> = {
@@ -22,15 +21,18 @@ export const homeRedirectGuard: CanActivateFn = () => {
   return accountService.authReady$.pipe(
     take(1),
     map(() => {
-      const isAdminOrOperator = accountService.isAdmin || accountService.isOperator;
-      const allowedPages = isAdminOrOperator ? ADMIN_OPERATOR_PAGES : USER_PAGES;
-      const defaultPage = isAdminOrOperator ? '/overview' : '/stations';
+      if (!accountService.userValue) {
+        return router.createUrlTree(['/account/login']);
+      }
+      if (!accountService.isAdmin && !accountService.isOperator) {
+        return router.createUrlTree(['/staff-only']);
+      }
 
       const saved = localStorageService.getStartPage();
       const storedStartPage = saved ? LEGACY_START_PAGES[saved] ?? saved : saved;
-      const targetPage = storedStartPage && allowedPages.includes(storedStartPage)
+      const targetPage = storedStartPage && START_PAGES.includes(storedStartPage)
         ? storedStartPage
-        : defaultPage;
+        : '/overview';
 
       return router.createUrlTree([targetPage]);
     })
