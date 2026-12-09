@@ -15,6 +15,17 @@
   margin-top: var(--space-4);
 }
 
+.consent-card mat-card-header {
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+.consent-card mat-card-subtitle {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+}
+
 .consent-icon {
   font-size: 40px;
   width: 40px;
