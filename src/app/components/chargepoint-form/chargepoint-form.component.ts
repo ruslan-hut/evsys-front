@@ -61,7 +61,7 @@ export class ChargepointFormComponent implements OnInit {
   }
 
   close(){
-    this.router.navigate(['/points']);
+    this.router.navigate(['/stations']);
   }
 
 }

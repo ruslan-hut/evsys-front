@@ -96,7 +96,7 @@ describe('ShortcutService', () => {
       expect(navigateByUrl).not.toHaveBeenCalled();
 
       expect(service.handleKeydown(keydown('p'))).toBe(true);
-      expect(navigateByUrl).toHaveBeenCalledWith('/points');
+      expect(navigateByUrl).toHaveBeenCalledWith('/stations');
     });
 
     it('swallows the second key but does not navigate when it is unmapped', () => {
@@ -144,11 +144,11 @@ describe('ShortcutService', () => {
       const commands = service.availableCommands();
 
       expect(commands.some(c => c.adminOnly)).toBe(true);
-      expect(commands.map(c => c.id)).not.toContain('aiAnalysis');
+      expect(commands.map(c => c.id)).not.toContain('ai');
     });
 
     it('lists the admin-role commands for an admin', () => {
-      expect(service.availableCommands().map(c => c.id)).toContain('aiAnalysis');
+      expect(service.availableCommands().map(c => c.id)).toContain('ai');
     });
 
     it('hides admin-only commands from a plain user', () => {
@@ -157,7 +157,7 @@ describe('ShortcutService', () => {
       const commands = service.availableCommands();
 
       expect(commands.every(c => !c.adminOnly && !c.adminRoleOnly)).toBe(true);
-      expect(commands.map(c => c.id)).toContain('points');
+      expect(commands.map(c => c.id)).toContain('stations');
       expect(commands.map(c => c.id)).not.toContain('users');
     });
   });

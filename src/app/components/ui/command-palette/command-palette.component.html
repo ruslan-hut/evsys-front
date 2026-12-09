@@ -1,6 +1,6 @@
 <div class="palette">
   <div class="palette-search">
-    <mat-icon aria-hidden="true">search</mat-icon>
+    <gk-icon name="search" />
     <input class="palette-input"
            type="text"
            autocomplete="off"
@@ -25,7 +25,7 @@
               [class.active]="isActive(row.command)"
               [attr.aria-selected]="isActive(row.command)"
               (click)="run(row.command)">
-        <mat-icon class="palette-row-icon" aria-hidden="true">{{ row.command.icon }}</mat-icon>
+        <gk-icon class="palette-row-icon" [name]="row.command.icon" />
         <span class="palette-row-label">{{ row.command.labelKey | translate }}</span>
         @if (row.command.hint) {
           <kbd class="palette-row-hint">{{ row.command.hint }}</kbd>

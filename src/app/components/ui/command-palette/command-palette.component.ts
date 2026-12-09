@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
+import { Icon } from '../../../kit/icon';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Command, ShortcutService } from '../../../service/shortcut.service';
@@ -15,7 +15,7 @@ interface PaletteRow {
   selector: 'app-command-palette',
   templateUrl: './command-palette.component.html',
   styleUrls: ['./command-palette.component.css'],
-  imports: [MatIconModule, FormsModule, TranslatePipe],
+  imports: [Icon, FormsModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(keydown)': 'onKeydown($event)'

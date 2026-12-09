@@ -61,9 +61,9 @@ export class UserProfileComponent {
 
   startPageOptions = [
     { value: '/overview', label: 'userProfile.startPages.overview', icon: 'space_dashboard', roles: ['operator', 'admin'] },
-    { value: '/points', label: 'userProfile.startPages.points', icon: 'ev_station', roles: ['user', 'operator', 'admin'] },
-    { value: '/dashboard', label: 'userProfile.startPages.dashboard', icon: 'dashboard', roles: ['operator', 'admin'] },
-    { value: '/reports', label: 'userProfile.startPages.reports', icon: 'assessment', roles: ['operator', 'admin'] },
+    { value: '/stations', label: 'userProfile.startPages.points', icon: 'ev_station', roles: ['user', 'operator', 'admin'] },
+    { value: '/analytics/consumption', label: 'userProfile.startPages.dashboard', icon: 'dashboard', roles: ['operator', 'admin'] },
+    { value: '/analytics/availability', label: 'userProfile.startPages.reports', icon: 'assessment', roles: ['operator', 'admin'] },
     { value: '/log/system', label: 'userProfile.startPages.syslog', icon: 'terminal', roles: ['operator', 'admin'] }
   ];
 
@@ -90,7 +90,7 @@ export class UserProfileComponent {
   }
 
   private getDefaultStartPage(): string {
-    return (this.accountService.isAdmin || this.accountService.isOperator) ? '/overview' : '/points';
+    return (this.accountService.isAdmin || this.accountService.isOperator) ? '/overview' : '/stations';
   }
 
   onThemeChange(mode: ThemeMode): void {

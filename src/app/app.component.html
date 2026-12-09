@@ -1,6 +1,52 @@
 @if (showHeader()) {
   <app-offline-banner />
   <app-snack-bar />
-  <app-header />
 }
-<router-outlet />
+
+@if (framed() && showHeader()) {
+  <gk-shell [items]="nav()" [brand]="title" brandIcon="icons/icon-192.png" brandLink="/">
+    @if (staff()) {
+      <app-location-switcher gkShellTop />
+    }
+
+    <div gkShellFooter class="footer">
+      <button type="button" class="foot-item" (click)="openPalette()">
+        <gk-icon name="search" />
+        <span class="grow">{{ 'shortcuts.paletteButton' | translate }}</span>
+        <kbd>{{ paletteHint }}</kbd>
+      </button>
+      <a class="foot-item" routerLink="/user-profile" routerLinkActive="active">
+        <gk-icon name="account_circle" />
+        <span class="grow">{{ displayName() }}</span>
+      </a>
+      <div class="row">
+        <gk-segmented
+          [options]="languageOptions"
+          [value]="lang()"
+          (valueChange)="setLanguage($event)"
+          [ariaLabel]="'shell.language' | translate"
+        />
+        <span class="spacer"></span>
+        <button
+          matIconButton
+          type="button"
+          (click)="toggleTheme()"
+          [matTooltip]="(effectiveTheme() === 'dark' ? 'shell.lightMode' : 'shell.darkMode') | translate"
+        >
+          <gk-icon [name]="effectiveTheme() === 'dark' ? 'light_mode' : 'dark_mode'" />
+        </button>
+        <button matIconButton type="button" (click)="logout()" [matTooltip]="'header.signOut' | translate">
+          <gk-icon name="logout" />
+        </button>
+      </div>
+      <div class="legal">
+        <a [routerLink]="['/privacy', lang()]">{{ 'header.privacyPolicy' | translate }}</a>
+        <a [routerLink]="['/terms', lang()]">{{ 'header.terms' | translate }}</a>
+      </div>
+    </div>
+
+    <router-outlet />
+  </gk-shell>
+} @else {
+  <router-outlet />
+}

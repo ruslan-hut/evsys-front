@@ -47,28 +47,34 @@ describe('homeRedirectGuard', () => {
   });
 
   it('sends a plain user with no stored page to the charge points', async () => {
-    expect(await redirectTarget({})).toBe('/points');
+    expect(await redirectTarget({})).toBe('/stations');
   });
 
   it('honours a stored page the role is allowed to open', async () => {
-    expect(await redirectTarget({ isAdmin: true, startPage: '/reports' })).toBe('/reports');
+    expect(await redirectTarget({ isAdmin: true, startPage: '/analytics/availability' })).toBe('/analytics/availability');
     expect(await redirectTarget({ isAdmin: true, startPage: '/log/system' })).toBe('/log/system');
-    expect(await redirectTarget({ isOperator: true, startPage: '/dashboard' })).toBe('/dashboard');
+    expect(await redirectTarget({ isOperator: true, startPage: '/analytics/consumption' })).toBe('/analytics/consumption');
+  });
+
+  it('maps a start page saved before the menu moved to its new address', async () => {
+    expect(await redirectTarget({ isAdmin: true, startPage: '/reports' })).toBe('/analytics/availability');
+    expect(await redirectTarget({ isOperator: true, startPage: '/dashboard' })).toBe('/analytics/consumption');
+    expect(await redirectTarget({ startPage: '/points' })).toBe('/stations');
   });
 
   it('ignores a stored admin page for a plain user and falls back', async () => {
     // /reports is admin-only; a user who once held the role must not be sent there.
-    expect(await redirectTarget({ startPage: '/reports' })).toBe('/points');
-    expect(await redirectTarget({ startPage: '/dashboard' })).toBe('/points');
-    expect(await redirectTarget({ startPage: '/overview' })).toBe('/points');
+    expect(await redirectTarget({ startPage: '/reports' })).toBe('/stations');
+    expect(await redirectTarget({ startPage: '/dashboard' })).toBe('/stations');
+    expect(await redirectTarget({ startPage: '/overview' })).toBe('/stations');
   });
 
   it('ignores a stored page that is not a known destination', async () => {
     expect(await redirectTarget({ isAdmin: true, startPage: '/nonsense' })).toBe('/overview');
-    expect(await redirectTarget({ startPage: '/nonsense' })).toBe('/points');
+    expect(await redirectTarget({ startPage: '/nonsense' })).toBe('/stations');
   });
 
-  it('lets a plain user keep /points, the one page they share with admins', async () => {
-    expect(await redirectTarget({ startPage: '/points' })).toBe('/points');
+  it('lets a plain user keep /stations, the one page they share with admins', async () => {
+    expect(await redirectTarget({ startPage: '/stations' })).toBe('/stations');
   });
 });

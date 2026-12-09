@@ -1,12 +1,23 @@
 import { Routes } from '@angular/router';
 import { adminGuard, authGuard } from "./helpers/auth.guard";
 import { homeRedirectGuard } from "./helpers/home-redirect.guard";
+import { SCOPED } from './shell/location-scope';
+
+/** Old /reports?tab= values -> the analytics page that replaced the tab. */
+const REPORT_TABS: Record<string, string> = {
+  status: '/analytics/availability',
+  uptime: '/analytics/availability',
+  power: '/analytics/power',
+  smart: '/analytics/smart-charging',
+  concurrency: '/analytics/site-load',
+};
 
 export const routes: Routes = [
   {
     path: 'log/system',
     loadComponent: () => import('./components/logs/logger/logger.component').then(m => m.LoggerComponent),
-    canActivate: [authGuard]
+    canActivate: [authGuard],
+    data: SCOPED
   },
   {
     path: 'log/backend',
@@ -56,7 +67,8 @@ export const routes: Routes = [
   {
     path: 'transactions',
     loadComponent: () => import('./components/transactions/transactions-list/transactions-list.component').then(m => m.TransactionsListComponent),
-    canActivate: [authGuard]
+    canActivate: [authGuard],
+    data: SCOPED
   },
   {
     path: 'transactions/:id',
@@ -64,9 +76,11 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
-    path: 'points',
-    loadComponent: () => import('./components/chargepoint-list/chargepoint-list.component').then(m => m.ChargepointListComponent)
+    path: 'stations',
+    loadComponent: () => import('./components/chargepoint-list/chargepoint-list.component').then(m => m.ChargepointListComponent),
+    data: SCOPED
   },
+  { path: 'points', redirectTo: '/stations' },
   {
     path: 'privacy/:lang',
     loadComponent: () => import('./components/pages/privacy-policy/privacy-policy.component').then(m => m.PrivacyPolicyComponent)
@@ -148,36 +162,62 @@ export const routes: Routes = [
     loadComponent: () => import('./components/transaction-screen/transaction-screen.component').then(m => m.TransactionScreenComponent)
   },
   {
-    path: 'statistic',
-    loadComponent: () => import('./components/statistic/statistic.component').then(m => m.StatisticComponent)
-  },
-  {
     path: 'overview',
     loadComponent: () => import('./components/overview/overview.component').then(m => m.OverviewComponent),
-    canActivate: [authGuard]
+    canActivate: [authGuard],
+    data: SCOPED
   },
   {
-    path: 'dashboard',
-    loadComponent: () => import('./components/dashboard/dashboard.component').then(m => m.DashboardComponent)
+    path: 'analytics/consumption',
+    loadComponent: () => import('./components/dashboard/dashboard.component').then(m => m.DashboardComponent),
+    canActivate: [authGuard],
+    data: SCOPED
+  },
+  {
+    path: 'analytics/availability',
+    loadComponent: () => import('./components/reports/station-uptime/station-uptime.component').then(m => m.StationUptimeComponent),
+    canActivate: [authGuard],
+    data: SCOPED
+  },
+  {
+    path: 'analytics/power',
+    loadComponent: () => import('./components/reports/power-analysis/power-analysis.component').then(m => m.PowerAnalysisComponent),
+    canActivate: [authGuard],
+    data: SCOPED
+  },
+  {
+    path: 'analytics/smart-charging',
+    loadComponent: () => import('./components/reports/smart-charging/smart-charging.component').then(m => m.SmartChargingComponent),
+    canActivate: [authGuard],
+    data: SCOPED
+  },
+  {
+    path: 'analytics/site-load',
+    loadComponent: () => import('./components/reports/site-concurrency/site-concurrency.component').then(m => m.SiteConcurrencyComponent),
+    canActivate: [authGuard],
+    data: SCOPED
+  },
+  {
+    path: 'analytics/ai',
+    loadComponent: () => import('./components/ai-analysis/ai-analysis.component').then(m => m.AIAnalysisComponent),
+    canActivate: [adminGuard]
+  },
+  { path: 'statistic', redirectTo: '/analytics/consumption' },
+  { path: 'dashboard', redirectTo: '/analytics/consumption' },
+  { path: 'export', redirectTo: '/analytics/consumption' },
+  { path: 'ai-analysis', redirectTo: '/analytics/ai' },
+  {
+    path: 'reports',
+    redirectTo: ({ queryParams }) => REPORT_TABS[queryParams['tab']] ?? '/analytics/availability'
   },
   {
     path: 'roaming-tariff',
     loadComponent: () => import('./components/tariff/tariff.component').then(m => m.TariffComponent)
   },
   {
-    path: 'reports',
-    loadComponent: () => import('./components/reports/reports.component').then(m => m.ReportsComponent),
-    canActivate: [authGuard]
-  },
-  {
     path: 'mail-subscriptions',
     loadComponent: () => import('./components/mail-subscriptions/mail-subscriptions.component').then(m => m.MailSubscriptionsComponent),
     canActivate: [authGuard]
-  },
-  {
-    path: 'ai-analysis',
-    loadComponent: () => import('./components/ai-analysis/ai-analysis.component').then(m => m.AIAnalysisComponent),
-    canActivate: [adminGuard]
   },
   {
     path: 'webhooks',
@@ -189,9 +229,4 @@ export const routes: Routes = [
     loadComponent: () => import('./components/payment-retries/payment-retries.component').then(m => m.PaymentRetriesComponent),
     canActivate: [authGuard]
   },
-  {
-    path: 'export',
-    loadComponent: () => import('./components/reports/export-data/export-data.component').then(m => m.ExportDataComponent),
-    canActivate: [authGuard]
-  }
 ];

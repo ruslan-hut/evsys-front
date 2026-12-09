@@ -1284,5 +1284,51 @@
       "week": "No charging in the last 7 days",
       "month": "No charging in the last 30 days"
     }
+  },
+  "nav": {
+    "overview": "Overview",
+    "stations": "Stations",
+    "transactions": "Transactions",
+    "paymentRetries": "Payment retries",
+    "consumption": "Consumption",
+    "availability": "Availability",
+    "power": "Power",
+    "smartCharging": "Smart charging",
+    "siteLoad": "Site load",
+    "aiAnalysis": "AI analysis",
+    "users": "Users",
+    "rfid": "RFID cards",
+    "mailReports": "Mail reports",
+    "webhooks": "Webhooks",
+    "roamingTariff": "Roaming tariff",
+    "ocppLog": "OCPP",
+    "backendLog": "Backend",
+    "paymentLog": "Payments",
+    "groups": {
+      "main": "General",
+      "sessions": "Sessions",
+      "analytics": "Analytics",
+      "clients": "Customers",
+      "settings": "Settings",
+      "logs": "Logs"
+    }
+  },
+  "shell": {
+    "location": "Location",
+    "allLocations": "All locations",
+    "locationNotApplicable": "This page does not depend on the location",
+    "language": "Language",
+    "lightMode": "Light theme",
+    "darkMode": "Dark theme"
+  },
+  "kit": {
+    "empty": "Nothing to show",
+    "previous": "Previous page",
+    "next": "Next page",
+    "range": "{from}–{to} of {total}",
+    "menu": "Menu",
+    "justNow": "just now",
+    "start": "Start",
+    "end": "End"
   }
 }

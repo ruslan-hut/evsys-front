@@ -125,7 +125,7 @@ export class ChargepointScreenComponent implements OnInit {
   }
 
   close(): void {
-    this.router.navigate(['/points']).then(_ => {});
+    this.router.navigate(['/stations']).then(_ => {});
   }
 
   start(): void {

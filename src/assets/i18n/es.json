@@ -1284,5 +1284,51 @@
       "week": "Sin carga en los últimos 7 días",
       "month": "Sin carga en los últimos 30 días"
     }
+  },
+  "nav": {
+    "overview": "Resumen",
+    "stations": "Estaciones",
+    "transactions": "Transacciones",
+    "paymentRetries": "Reintentos de pago",
+    "consumption": "Consumo",
+    "availability": "Disponibilidad",
+    "power": "Potencia",
+    "smartCharging": "Carga inteligente",
+    "siteLoad": "Carga por ubicación",
+    "aiAnalysis": "Análisis IA",
+    "users": "Usuarios",
+    "rfid": "Tarjetas RFID",
+    "mailReports": "Informes por correo",
+    "webhooks": "Webhooks",
+    "roamingTariff": "Tarifa de roaming",
+    "ocppLog": "OCPP",
+    "backendLog": "Backend",
+    "paymentLog": "Pagos",
+    "groups": {
+      "main": "General",
+      "sessions": "Sesiones",
+      "analytics": "Analítica",
+      "clients": "Clientes",
+      "settings": "Ajustes",
+      "logs": "Registros"
+    }
+  },
+  "shell": {
+    "location": "Ubicación",
+    "allLocations": "Todas las ubicaciones",
+    "locationNotApplicable": "Esta página no depende de la ubicación",
+    "language": "Idioma",
+    "lightMode": "Tema claro",
+    "darkMode": "Tema oscuro"
+  },
+  "kit": {
+    "empty": "No hay nada que mostrar",
+    "previous": "Página anterior",
+    "next": "Página siguiente",
+    "range": "{from}–{to} de {total}",
+    "menu": "Menú",
+    "justNow": "ahora mismo",
+    "start": "Inicio",
+    "end": "Fin"
   }
 }

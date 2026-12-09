@@ -4,8 +4,15 @@ import { AccountService } from '../service/account.service';
 import { LocalStorageService } from '../service/local-storage.service';
 import { map, take } from 'rxjs/operators';
 
-const ADMIN_OPERATOR_PAGES = ['/overview', '/points', '/dashboard', '/reports', '/log/system'];
-const USER_PAGES = ['/points'];
+const ADMIN_OPERATOR_PAGES = ['/overview', '/stations', '/analytics/consumption', '/analytics/availability', '/log/system'];
+const USER_PAGES = ['/stations'];
+
+/** Start pages saved before the menu was restructured. */
+const LEGACY_START_PAGES: Record<string, string> = {
+  '/points': '/stations',
+  '/dashboard': '/analytics/consumption',
+  '/reports': '/analytics/availability',
+};
 
 export const homeRedirectGuard: CanActivateFn = () => {
   const accountService = inject(AccountService);
@@ -17,9 +24,10 @@ export const homeRedirectGuard: CanActivateFn = () => {
     map(() => {
       const isAdminOrOperator = accountService.isAdmin || accountService.isOperator;
       const allowedPages = isAdminOrOperator ? ADMIN_OPERATOR_PAGES : USER_PAGES;
-      const defaultPage = isAdminOrOperator ? '/overview' : '/points';
+      const defaultPage = isAdminOrOperator ? '/overview' : '/stations';
 
-      const storedStartPage = localStorageService.getStartPage();
+      const saved = localStorageService.getStartPage();
+      const storedStartPage = saved ? LEGACY_START_PAGES[saved] ?? saved : saved;
       const targetPage = storedStartPage && allowedPages.includes(storedStartPage)
         ? storedStartPage
         : defaultPage;

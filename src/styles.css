@@ -1,85 +1,650 @@
+
+@import '@fontsource/fira-sans/latin-400.css';
+@import '@fontsource/fira-sans/latin-ext-400.css';
+@import '@fontsource/fira-sans/latin-500.css';
+@import '@fontsource/fira-sans/latin-ext-500.css';
+@import '@fontsource/fira-sans/latin-600.css';
+@import '@fontsource/fira-sans/latin-ext-600.css';
+@import '@fontsource/fira-sans-condensed/latin-500.css';
+@import '@fontsource/fira-sans-condensed/latin-ext-500.css';
+@import '@fontsource/fira-sans-condensed/latin-600.css';
+@import '@fontsource/fira-mono/latin-400.css';
+@import '@fontsource/fira-mono/latin-500.css';
+
 /* ===========================================
-   CSS Custom Properties (Design Tokens)
+   Design tokens. Light is the default; .dark-theme on <html> swaps colors
+   only — spacing, type and radii are shared.
    =========================================== */
 :root {
-  /* Native controls, scrollbars and form widgets follow the resolved theme.
-     ThemeService always resolves 'auto' to an explicit class, so this is safe. */
   color-scheme: light;
 
-  /* Spacing primitives — 4px grid, plus a half-step for badge padding */
-  --space-05: 2px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
-  --space-7: 28px;
   --space-8: 32px;
 
-  /* Spacing aliases — tighter scale for information-dense technician UI */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-pill: 999px;
+
+  --font-sans: 'Fira Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-condensed: 'Fira Sans Condensed', 'Fira Sans', system-ui, sans-serif;
+  --font-mono: 'Fira Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-2xl: 22px;
+  --text-3xl: 28px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  --leading-tight: 1.25;
+  --leading-base: 1.45;
+
+  --sidenav-width: 248px;
+  --content-max: 1680px;
+  --row-height: 40px;
+  --row-height-compact: 32px;
+
+  /* Surfaces */
+  --color-bg: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --color-hover: #eef1f5;
+  --color-selected: #e6ecf5;
+  --color-border: #dde2ea;
+  --color-border-strong: #c7cfdb;
+
+  /* Text */
+  --color-text: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+
+  /* Brand */
+  --color-primary: #1d4ed8;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #e0e9fd;
+  --color-focus: rgba(29, 78, 216, 0.35);
+
+  /* Status palette: one set for every badge in both systems */
+  --status-ok: #15803d;
+  --status-ok-bg: #dcfce7;
+  --status-active: #1d4ed8;
+  --status-active-bg: #dbeafe;
+  --status-warning: #b45309;
+  --status-warning-bg: #fef3c7;
+  --status-fault: #b91c1c;
+  --status-fault-bg: #fee2e2;
+  --status-offline: #64748b;
+  --status-offline-bg: #eef1f5;
+
+  /* Energy semantics: the same meaning wherever a flow is drawn */
+  --energy-charge: #16a34a;
+  --energy-discharge: #ea580c;
+  --energy-grid: #2563eb;
+  --energy-pv: #ca8a04;
+  --energy-load: #7c3aed;
+  --energy-soc: #0f766e;
+
+  --color-inverse-surface: #1e293b;
+  --color-inverse-text: #f1f5f9;
+}
+
+.dark-theme {
+  color-scheme: dark;
+
+  --color-bg: #0d1117;
+  --color-surface: #151b23;
+  --color-surface-muted: #11161d;
+  --color-hover: #1c2430;
+  --color-selected: #1f2a3a;
+  --color-border: #262f3b;
+  --color-border-strong: #364152;
+
+  --color-text: #e6eaf0;
+  --color-text-secondary: #a3adbb;
+  --color-text-muted: #7d8898;
+
+  --color-primary: #6ea0ff;
+  --color-on-primary: #0b1220;
+  --color-primary-soft: #1a2a47;
+  --color-focus: rgba(110, 160, 255, 0.4);
+
+  --status-ok: #4ade80;
+  --status-ok-bg: #0f2c1b;
+  --status-active: #7aa7ff;
+  --status-active-bg: #172744;
+  --status-warning: #fbbf24;
+  --status-warning-bg: #33260a;
+  --status-fault: #f87171;
+  --status-fault-bg: #3a1414;
+  --status-offline: #8b95a5;
+  --status-offline-bg: #1c2430;
+
+  --energy-charge: #4ade80;
+  --energy-discharge: #fb923c;
+  --energy-grid: #60a5fa;
+  --energy-pv: #facc15;
+  --energy-load: #a78bfa;
+  --energy-soc: #2dd4bf;
+
+  --color-inverse-surface: #e6eaf0;
+  --color-inverse-text: #0d1117;
+}
+
+/* ===========================================
+   Material system-token bridge (same scheme as evsys-front): every Material
+   component takes the palette, type and radii above.
+   =========================================== */
+:root {
+  --mat-sys-primary: var(--color-primary);
+  --mat-sys-on-primary: var(--color-on-primary);
+  --mat-sys-primary-container: var(--color-primary-soft);
+  --mat-sys-on-primary-container: var(--color-primary);
+  --mat-sys-inverse-primary: var(--color-primary-soft);
+  --mat-sys-surface-tint: transparent;
+
+  --mat-sys-secondary: var(--color-text-secondary);
+  --mat-sys-on-secondary: var(--color-surface);
+  --mat-sys-secondary-container: var(--color-selected);
+  --mat-sys-on-secondary-container: var(--color-text);
+
+  --mat-sys-tertiary: var(--color-primary);
+  --mat-sys-on-tertiary: var(--color-on-primary);
+  --mat-sys-tertiary-container: var(--color-primary-soft);
+  --mat-sys-on-tertiary-container: var(--color-primary);
+
+  --mat-sys-error: var(--status-fault);
+  --mat-sys-on-error: #ffffff;
+  --mat-sys-error-container: var(--status-fault-bg);
+  --mat-sys-on-error-container: var(--status-fault);
+
+  --mat-sys-background: var(--color-bg);
+  --mat-sys-on-background: var(--color-text);
+  --mat-sys-surface: var(--color-surface);
+  --mat-sys-on-surface: var(--color-text);
+  --mat-sys-on-surface-variant: var(--color-text-secondary);
+  --mat-sys-surface-variant: var(--color-surface-muted);
+  --mat-sys-surface-bright: var(--color-surface);
+  --mat-sys-surface-dim: var(--color-bg);
+  --mat-sys-surface-container-lowest: var(--color-surface);
+  --mat-sys-surface-container-low: var(--color-surface);
+  --mat-sys-surface-container: var(--color-surface);
+  --mat-sys-surface-container-high: var(--color-surface);
+  --mat-sys-surface-container-highest: var(--color-hover);
+  --mat-sys-inverse-surface: var(--color-inverse-surface);
+  --mat-sys-inverse-on-surface: var(--color-inverse-text);
+
+  --mat-sys-outline: var(--color-border-strong);
+  --mat-sys-outline-variant: var(--color-border);
+
+  --mat-sys-level0: none;
+  --mat-sys-level1: none;
+  --mat-sys-level2: 0 4px 16px rgba(15, 23, 42, 0.12);
+  --mat-sys-level3: 0 4px 16px rgba(15, 23, 42, 0.12);
+  --mat-sys-level4: 0 4px 16px rgba(15, 23, 42, 0.12);
+  --mat-sys-level5: 0 4px 16px rgba(15, 23, 42, 0.12);
+
+  --mat-sys-corner-none: 0;
+  --mat-sys-corner-extra-small: var(--radius-sm);
+  --mat-sys-corner-extra-small-top: var(--radius-sm) var(--radius-sm) 0 0;
+  --mat-sys-corner-small: var(--radius-sm);
+  --mat-sys-corner-medium: var(--radius);
+  --mat-sys-corner-large: var(--radius);
+  --mat-sys-corner-large-top: var(--radius) var(--radius) 0 0;
+  --mat-sys-corner-large-start: var(--radius) 0 0 var(--radius);
+  --mat-sys-corner-large-end: 0 var(--radius) var(--radius) 0;
+  --mat-sys-corner-extra-large: var(--radius);
+  --mat-sys-corner-extra-large-top: var(--radius) var(--radius) 0 0;
+  --mat-sys-corner-full: var(--radius);
+
+  --mat-sys-body-large: var(--weight-regular) var(--text-base) / var(--leading-base) var(--font-sans);
+  --mat-sys-body-large-font: var(--font-sans);
+  --mat-sys-body-large-size: var(--text-base);
+  --mat-sys-body-large-line-height: var(--leading-base);
+  --mat-sys-body-large-weight: var(--weight-regular);
+  --mat-sys-body-large-tracking: 0;
+  --mat-sys-body-medium: var(--weight-regular) var(--text-md) / var(--leading-base) var(--font-sans);
+  --mat-sys-body-medium-font: var(--font-sans);
+  --mat-sys-body-medium-size: var(--text-md);
+  --mat-sys-body-medium-line-height: var(--leading-base);
+  --mat-sys-body-medium-weight: var(--weight-regular);
+  --mat-sys-body-medium-tracking: 0;
+  --mat-sys-body-small: var(--weight-regular) var(--text-sm) / var(--leading-base) var(--font-sans);
+  --mat-sys-body-small-font: var(--font-sans);
+  --mat-sys-body-small-size: var(--text-sm);
+  --mat-sys-body-small-line-height: var(--leading-base);
+  --mat-sys-body-small-weight: var(--weight-regular);
+  --mat-sys-body-small-tracking: 0;
+
+  --mat-sys-label-large: var(--weight-medium) var(--text-base) / var(--leading-tight) var(--font-condensed);
+  --mat-sys-label-large-font: var(--font-condensed);
+  --mat-sys-label-large-size: var(--text-base);
+  --mat-sys-label-large-line-height: var(--leading-tight);
+  --mat-sys-label-large-weight: var(--weight-medium);
+  --mat-sys-label-large-weight-prominent: var(--weight-semibold);
+  --mat-sys-label-large-tracking: 0;
+  --mat-sys-label-medium: var(--weight-medium) var(--text-sm) / var(--leading-tight) var(--font-sans);
+  --mat-sys-label-medium-font: var(--font-sans);
+  --mat-sys-label-medium-size: var(--text-sm);
+  --mat-sys-label-medium-line-height: var(--leading-tight);
+  --mat-sys-label-medium-weight: var(--weight-medium);
+  --mat-sys-label-medium-weight-prominent: var(--weight-semibold);
+  --mat-sys-label-medium-tracking: 0;
+  --mat-sys-label-small: var(--weight-medium) var(--text-xs) / var(--leading-tight) var(--font-sans);
+  --mat-sys-label-small-font: var(--font-sans);
+  --mat-sys-label-small-size: var(--text-xs);
+  --mat-sys-label-small-line-height: var(--leading-tight);
+  --mat-sys-label-small-weight: var(--weight-medium);
+  --mat-sys-label-small-tracking: 0;
+
+  --mat-sys-title-large: var(--weight-semibold) var(--text-xl) / var(--leading-tight) var(--font-sans);
+  --mat-sys-title-large-font: var(--font-sans);
+  --mat-sys-title-large-size: var(--text-xl);
+  --mat-sys-title-large-line-height: var(--leading-tight);
+  --mat-sys-title-large-weight: var(--weight-semibold);
+  --mat-sys-title-large-tracking: 0;
+  --mat-sys-title-medium: var(--weight-semibold) var(--text-lg) / var(--leading-tight) var(--font-sans);
+  --mat-sys-title-medium-font: var(--font-sans);
+  --mat-sys-title-medium-size: var(--text-lg);
+  --mat-sys-title-medium-line-height: var(--leading-tight);
+  --mat-sys-title-medium-weight: var(--weight-semibold);
+  --mat-sys-title-medium-tracking: 0;
+  --mat-sys-title-small: var(--weight-semibold) var(--text-base) / var(--leading-tight) var(--font-sans);
+  --mat-sys-title-small-font: var(--font-sans);
+  --mat-sys-title-small-size: var(--text-base);
+  --mat-sys-title-small-line-height: var(--leading-tight);
+  --mat-sys-title-small-weight: var(--weight-semibold);
+  --mat-sys-title-small-tracking: 0;
+  --mat-sys-headline-small: var(--weight-semibold) var(--text-2xl) / var(--leading-tight) var(--font-sans);
+  --mat-sys-headline-small-font: var(--font-sans);
+  --mat-sys-headline-small-size: var(--text-2xl);
+  --mat-sys-headline-small-line-height: var(--leading-tight);
+  --mat-sys-headline-small-weight: var(--weight-semibold);
+  --mat-sys-headline-small-tracking: 0;
+
+  /* Outline-only fields, dense */
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+  --mat-form-field-filled-with-label-container-padding-top: 8px;
+  --mat-form-field-filled-with-label-container-padding-bottom: 8px;
+  --mat-form-field-outlined-label-text-populated-size: var(--text-sm);
+  --mat-form-field-container-text-size: var(--text-base);
+  --mat-form-field-subscript-text-size: var(--text-xs);
+
+  --mat-button-filled-container-height: 36px;
+  --mat-button-outlined-container-height: 36px;
+  --mat-button-text-container-height: 36px;
+  --mat-button-tonal-container-height: 36px;
+  --mat-button-filled-container-shape: var(--radius-sm);
+  --mat-button-outlined-container-shape: var(--radius-sm);
+  --mat-button-text-container-shape: var(--radius-sm);
+  --mat-button-tonal-container-shape: var(--radius-sm);
+  --mat-button-outlined-outline-color: var(--color-border-strong);
+
+  --mat-tooltip-container-color: var(--color-inverse-surface);
+  --mat-tooltip-supporting-text-color: var(--color-inverse-text);
+  --mat-tooltip-supporting-text-size: var(--text-sm);
+  --mat-snack-bar-container-color: var(--color-inverse-surface);
+  --mat-snack-bar-supporting-text-color: var(--color-inverse-text);
+  --mat-snack-bar-button-color: var(--color-primary-soft);
+
+  --mat-sidenav-container-shape: 0;
+  --mat-sidenav-container-background-color: var(--color-bg);
+  --mat-sidenav-content-background-color: var(--color-bg);
+  --mat-sidenav-container-divider-color: var(--color-border);
+  --mat-sidenav-container-elevation-shadow: none;
+
+  --mat-dialog-container-shape: var(--radius);
+  --mat-select-panel-background-color: var(--color-surface);
+  --mat-menu-container-color: var(--color-surface);
+  --mat-autocomplete-background-color: var(--color-surface);
+  --mat-datepicker-calendar-container-background-color: var(--color-surface);
+  --mat-dialog-container-color: var(--color-surface);
+}
+
+/* ===========================================
+   Base
+   =========================================== */
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+h1 {
+  font-size: var(--text-2xl);
+}
+
+h2 {
+  font-size: var(--text-lg);
+}
+
+h3 {
+  font-size: var(--text-base);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+code,
+pre,
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Numeric values: tabular mono, the one place mono is used */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.secondary {
+  color: var(--color-text-secondary);
+}
+
+/* ===========================================
+   Surfaces
+   =========================================== */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  min-width: 0;
+}
+
+.card-flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.card-flush > .card-header {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.card-title {
+  font-family: var(--font-condensed);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.section-label {
+  font-family: var(--font-condensed);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+/* Label above a value, used for metric strips and key/value grids */
+.kv {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kv > .k {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.kv > .v {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* Inline notice inside a card or page */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  font-size: var(--text-md);
+}
+
+.notice.warning {
+  border-color: transparent;
+  background: var(--status-warning-bg);
+  color: var(--status-warning);
+}
+
+.notice.error {
+  border-color: transparent;
+  background: var(--status-fault-bg);
+  color: var(--status-fault);
+}
+
+.notice.ok {
+  border-color: transparent;
+  background: var(--status-ok-bg);
+  color: var(--status-ok);
+}
+
+/* ===========================================
+   Buttons — primary (matButton="filled"), secondary ("outlined"),
+   ghost ("text"), danger (add .danger)
+   =========================================== */
+.mat-mdc-button-base {
+  font-family: var(--font-condensed) !important;
+  letter-spacing: 0 !important;
+}
+
+.mat-mdc-button-base.danger {
+  --mat-button-filled-container-color: var(--status-fault);
+  --mat-button-filled-label-text-color: #ffffff;
+  --mat-button-outlined-label-text-color: var(--status-fault);
+  --mat-button-outlined-outline-color: var(--status-fault);
+  --mat-button-text-label-text-color: var(--status-fault);
+}
+
+.mat-mdc-button-base .gk-icon {
+  margin-right: 4px;
+}
+
+.mat-mdc-icon-button .gk-icon {
+  margin: 0;
+}
+
+/* Flags use mat-slide-toggle; keep its label in body type */
+.mat-mdc-slide-toggle .mdc-label {
+  font-size: var(--text-base);
+}
+
+/* ===========================================
+   Forms — outline fields only
+   =========================================== */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0 var(--space-4);
+}
+
+.form-grid .span-all {
+  grid-column: 1 / -1;
+}
+
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+.form-actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+/* ===========================================
+   Plain tables (for small key/value lists that are not gk-table)
+   =========================================== */
+table.plain {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+}
+
+table.plain th,
+table.plain td {
+  text-align: left;
+  padding: 0 var(--space-3);
+  height: var(--row-height-compact);
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+table.plain th {
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+table.plain td.num,
+table.plain th.num {
+  text-align: right;
+}
+
+table.plain tr:last-child td {
+  border-bottom: none;
+}
+
+/* ===========================================
+   Material overrides kept global on purpose
+   =========================================== */
+.mat-mdc-tooltip {
+  white-space: pre-line;
+}
+
+.mat-mdc-snack-bar-container.error {
+  --mat-snack-bar-container-color: var(--status-fault);
+  --mat-snack-bar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffffff;
+}
+
+/* ===========================================
+   Legacy token aliases. Screens not yet moved to the system above still
+   read these names; each resolves to a system token, so both themes follow.
+   Remove an alias once nothing reads it.
+   =========================================== */
+:root {
+  --space-05: 2px;
+  --space-7: 28px;
   --spacing-xs: var(--space-1);
   --spacing-sm: var(--space-2);
   --spacing-md: var(--space-3);
   --spacing-lg: var(--space-5);
   --spacing-xl: var(--space-7);
 
-  /* Radius */
   --radius-xs: 3px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-pill: 999px;
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
   --radius-circle: 50%;
-
-  /* Card styling — sharper corners, tighter margins */
   --card-margin: 10px;
-  --card-border-radius: var(--radius-md);
+  --card-border-radius: var(--radius);
 
-  /* Header heights — slimmer profile */
-  --header-height-mobile: 52px;
-  --header-height-desktop: 56px;
-
-  /* Breakpoints */
   --breakpoint-xs: 400px;
   --breakpoint-sm: 600px;
   --breakpoint-md: 900px;
   --breakpoint-lg: 1200px;
 
-  /* Typography */
-  --font-sans: "IBM Plex Sans", "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "IBM Plex Mono", "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
-  --font-display: "IBM Plex Sans", -apple-system, sans-serif;
-
-  /* Type scale */
-  --text-2xs: 10px;  /* badges */
-  --text-xs: 11px;   /* timestamps, meta */
-  --text-sm: 12px;   /* labels, captions */
-  --text-md: 13px;   /* secondary body */
-  --text-base: 14px; /* body */
-  --text-lg: 16px;   /* subsection heading */
-  --text-xl: 18px;   /* section heading */
-  --text-2xl: 20px;  /* page title */
-  --text-3xl: 24px;  /* connector number */
-  --text-4xl: 28px;  /* hero metric */
-
-  /* Icon sizes — distinct from the type scale */
+  --font-display: var(--font-sans);
+  --text-2xs: 10px;
+  --text-4xl: 28px;
   --icon-xs: 16px;
   --icon-sm: 18px;
   --icon-md: 20px;
   --icon-lg: 24px;
-
-  /* Weights */
-  --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-semibold: 600;
-
-  /* Line heights */
-  --leading-tight: 1.25;
-  --leading-base: 1.45;
   --leading-relaxed: 1.6;
 
-  /* Motion */
   --duration-instant: 80ms;
   --duration-fast: 140ms;
   --duration-base: 220ms;
@@ -88,365 +653,75 @@
   --ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
 
-  /* Primary & Accent — slate/steel professional palette */
-  --color-primary: #1e3a8a;
-  --color-primary-dark: #1e293b;
-  --color-accent: #0284c7;
-  --color-on-primary: #ffffff;
+  --color-primary-dark: var(--color-primary);
+  --color-accent: var(--color-primary);
+  --color-inverse-primary: var(--color-primary-soft);
 
-  /* Inverted surface — snackbars, tooltips */
-  --color-inverse-surface: #1e293b;
-  --color-inverse-text: #e2e8f0;
-  --color-inverse-primary: #60a5fa;
+  --color-text-primary: var(--color-text);
+  --color-border-light: var(--color-border);
+  --color-background: var(--color-bg);
+  --color-background-light: var(--color-surface-muted);
 
-  /* Text */
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #475569;
-  --color-text-muted: #64748b;
-
-  /* Borders — crisper definition */
-  --color-border: #d4dae3;
-  --color-border-light: #e8ecf2;
-
-  /* Backgrounds — subtle cool gray foundation */
-  --color-background: #f1f4f8;
-  --color-background-light: #f7f9fc;
-  --color-surface: #ffffff;
-
-  /* Status — calibrated signal colors for technical readability */
-  --color-success: #059669;
-  --color-warning: #d97706;
-  --color-error: #dc2626;
-  --color-online: #059669;
-  --color-offline: #94a3b8;
+  --color-success: var(--status-ok);
+  --color-warning: var(--status-warning);
+  --color-error: var(--status-fault);
+  --color-online: var(--status-ok);
+  --color-offline: var(--status-offline);
   --color-on-error: #ffffff;
-  --color-error-container: #fee2e2;
-  --color-on-error-container: #991b1b;
+  --color-error-container: var(--status-fault-bg);
+  --color-on-error-container: var(--status-fault);
 
-  /* Status Badges */
-  --color-status-active-bg: #dbeafe;
-  --color-status-active-text: #1e40af;
-  --color-status-finished-bg: #d1fae5;
-  --color-status-finished-text: #065f46;
+  --color-status-active-bg: var(--status-active-bg);
+  --color-status-active-text: var(--status-active);
+  --color-status-finished-bg: var(--status-ok-bg);
+  --color-status-finished-text: var(--status-ok);
 
-  /* Role Badges */
-  --color-role-admin: #b91c1c;
-  --color-role-operator: #1e40af;
-  --color-role-default: #64748b;
+  --color-role-admin: var(--status-fault);
+  --color-role-operator: var(--status-active);
+  --color-role-default: var(--status-offline);
 
-  /* Action Buttons */
-  --color-action: #475569;
-  --color-action-hover: #1e293b;
-  --color-action-warn: #b91c1c;
-  --color-action-warn-hover: #991b1b;
+  --color-action: var(--color-text-secondary);
+  --color-action-hover: var(--color-text);
+  --color-action-warn: var(--status-fault);
+  --color-action-warn-hover: var(--status-fault);
 
-  /* Connector Status */
-  --color-connector-available: #059669;
-  --color-connector-available-bg: #d1fae5;
-  --color-connector-occupied: #d97706;
-  --color-connector-occupied-bg: #fef3c7;
-  --color-connector-charging: #1e40af;
-  --color-connector-charging-bg: #dbeafe;
-  --color-connector-error: #dc2626;
-  --color-connector-error-bg: #fee2e2;
+  /* Connectors take the one status palette: free ok, occupied warning,
+     charging active, faulted fault */
+  --color-connector-available: var(--status-ok);
+  --color-connector-available-bg: var(--status-ok-bg);
+  --color-connector-occupied: var(--status-warning);
+  --color-connector-occupied-bg: var(--status-warning-bg);
+  --color-connector-charging: var(--status-active);
+  --color-connector-charging-bg: var(--status-active-bg);
+  --color-connector-error: var(--status-fault);
+  --color-connector-error-bg: var(--status-fault-bg);
 
-  /* Charts — the period being read, and the period it is measured against.
-     The series takes the same ink as the metric values it sits under, so a
-     card reads as one thing. ngx-charts takes colours as JS strings, so chart
-     components apply these through CSS; see bar-line-chart.component.css. */
   --color-chart-series: var(--color-primary);
-  --color-chart-reference: #64748b;
+  --color-chart-reference: var(--color-text-muted);
 
-  /* Focus */
-  --color-focus-ring: rgba(2, 132, 199, 0.35);
-
-  /* Surface elevation tokens */
-  --elevation-1: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
-  --elevation-2: 0 2px 4px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.06);
-
-  /* Header brand surface — distinctive console feel */
-  --color-header-surface: #0f172a;
-  --color-header-text: #e2e8f0;
-  --color-header-text-muted: #94a3b8;
-  --color-header-border: #1e293b;
-  --color-header-accent: #38bdf8;
-  --color-header-accent-2: #6366f1;
-  --color-header-on-accent: #06090f;
-
-  /* Touch target minimum size (WCAG) */
+  --color-focus-ring: var(--color-focus);
+  --elevation-1: none;
+  --elevation-2: none;
   --touch-target-min: 40px;
 }
 
-/* ===========================================
-   Dark Theme Color Overrides
-   =========================================== */
-.dark-theme {
-  color-scheme: dark;
-
-  /* Primary & Accent — luminous against deep slate */
-  --color-primary: #60a5fa;
-  --color-primary-dark: #3b82f6;
-  --color-accent: #38bdf8;
-  --color-on-primary: #0a0f1a;
-
-  /* Inverted surface — snackbars, tooltips */
-  --color-inverse-surface: #e2e8f0;
-  --color-inverse-text: #0f172a;
-  --color-inverse-primary: #1e3a8a;
-
-  /* Text */
-  --color-text-primary: #e2e8f0;
-  --color-text-secondary: #94a3b8;
-  --color-text-muted: #64748b;
-
-  /* Borders */
-  --color-border: #1e293b;
-  --color-border-light: #172033;
-
-  /* Backgrounds — true console dark */
-  --color-background: #0a0f1a;
-  --color-background-light: #0f172a;
-  --color-surface: #131c2e;
-
-  /* Status */
-  --color-success: #34d399;
-  --color-warning: #fbbf24;
-  --color-error: #f87171;
-  --color-online: #34d399;
-  --color-offline: #64748b;
-  --color-on-error: #2e0a0a;
-  --color-error-container: #2e0a0a;
-  --color-on-error-container: #fca5a5;
-
-  /* Status Badges */
-  --color-status-active-bg: #172554;
-  --color-status-active-text: #93c5fd;
-  --color-status-finished-bg: #064e3b;
-  --color-status-finished-text: #6ee7b7;
-
-  /* Role Badges */
-  --color-role-admin: #f87171;
-  --color-role-operator: #60a5fa;
-  --color-role-default: #94a3b8;
-
-  /* Action Buttons */
-  --color-action: #94a3b8;
-  --color-action-hover: #e2e8f0;
-  --color-action-warn: #f87171;
-  --color-action-warn-hover: #fca5a5;
-
-  /* Connector Status */
-  --color-connector-available: #34d399;
-  --color-connector-available-bg: #052e1f;
-  --color-connector-occupied: #fbbf24;
-  --color-connector-occupied-bg: #2e1f04;
-  --color-connector-charging: #60a5fa;
-  --color-connector-charging-bg: #0c1e3d;
-  --color-connector-error: #f87171;
-  --color-connector-error-bg: #2e0a0a;
-
-  /* Focus */
-  --color-chart-series: var(--color-primary);
-  --color-chart-reference: #94a3b8;
-
-  --color-focus-ring: rgba(56, 189, 248, 0.4);
-
-  /* Header surface (dark mirrors light intent) */
-  --color-header-surface: #06090f;
-  --color-header-text: #e2e8f0;
-  --color-header-text-muted: #94a3b8;
-  --color-header-border: #1e293b;
-  --color-header-accent: #38bdf8;
-  --color-header-accent-2: #6366f1;
-  --color-header-on-accent: #06090f;
+.cell-id,
+.timestamp,
+.meter-value,
+.currency,
+td.numeric,
+.numeric {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-.dark-theme :focus-visible {
-  outline: 2px solid var(--color-primary);
-}
-
-/* ===========================================
-   Material System Token Bridge
-
-   Maps Material's M3 system tokens onto the design tokens above, so every
-   Material component inherits the palette, type scale and radii without
-   per-component overrides. Declared once on :root — the values resolve
-   against whichever theme block is active on <html>.
-   =========================================== */
-:root {
-  /* Key colors */
-  --mat-sys-primary: var(--color-primary);
-  --mat-sys-on-primary: var(--color-on-primary);
-  --mat-sys-primary-container: var(--color-status-active-bg);
-  --mat-sys-on-primary-container: var(--color-status-active-text);
-  --mat-sys-inverse-primary: var(--color-inverse-primary);
-  --mat-sys-surface-tint: var(--color-primary);
-
-  --mat-sys-secondary: var(--color-text-secondary);
-  --mat-sys-on-secondary: var(--color-surface);
-  --mat-sys-secondary-container: var(--color-background-light);
-  --mat-sys-on-secondary-container: var(--color-text-primary);
-
-  --mat-sys-tertiary: var(--color-accent);
-  --mat-sys-on-tertiary: var(--color-on-primary);
-  --mat-sys-tertiary-container: var(--color-status-active-bg);
-  --mat-sys-on-tertiary-container: var(--color-status-active-text);
-
-  --mat-sys-error: var(--color-error);
-  --mat-sys-on-error: var(--color-on-error);
-  --mat-sys-error-container: var(--color-error-container);
-  --mat-sys-on-error-container: var(--color-on-error-container);
-
-  /* Surfaces */
-  --mat-sys-background: var(--color-background);
-  --mat-sys-on-background: var(--color-text-primary);
-  --mat-sys-surface: var(--color-surface);
-  --mat-sys-on-surface: var(--color-text-primary);
-  --mat-sys-on-surface-variant: var(--color-text-secondary);
-  --mat-sys-surface-variant: var(--color-background-light);
-  --mat-sys-surface-bright: var(--color-surface);
-  --mat-sys-surface-dim: var(--color-background);
-  --mat-sys-surface-container-lowest: var(--color-surface);
-  --mat-sys-surface-container-low: var(--color-background-light);
-  --mat-sys-surface-container: var(--color-background-light);
-  --mat-sys-surface-container-high: var(--color-background);
-  --mat-sys-surface-container-highest: var(--color-background);
-  --mat-sys-inverse-surface: var(--color-inverse-surface);
-  --mat-sys-inverse-on-surface: var(--color-inverse-text);
-
-  /* Outlines */
-  --mat-sys-outline: var(--color-border);
-  --mat-sys-outline-variant: var(--color-border-light);
-
-  /* Elevation — flatter than M3 default, to match the card treatment */
-  --mat-sys-level0: none;
-  --mat-sys-level1: var(--elevation-1);
-  --mat-sys-level2: var(--elevation-2);
-  --mat-sys-level3: var(--elevation-2);
-  --mat-sys-level4: var(--elevation-2);
-  --mat-sys-level5: var(--elevation-2);
-
-  /* Corners */
-  --mat-sys-corner-none: 0;
-  --mat-sys-corner-extra-small: var(--radius-xs);
-  --mat-sys-corner-extra-small-top: var(--radius-xs) var(--radius-xs) 0 0;
-  --mat-sys-corner-small: var(--radius-sm);
-  --mat-sys-corner-medium: var(--radius-md);
-  --mat-sys-corner-large: var(--radius-lg);
-  --mat-sys-corner-large-top: var(--radius-lg) var(--radius-lg) 0 0;
-  --mat-sys-corner-large-start: var(--radius-lg) 0 0 var(--radius-lg);
-  --mat-sys-corner-large-end: 0 var(--radius-lg) var(--radius-lg) 0;
-  --mat-sys-corner-extra-large: var(--radius-lg);
-  --mat-sys-corner-extra-large-top: var(--radius-lg) var(--radius-lg) 0 0;
-  --mat-sys-corner-full: var(--radius-pill);
-
-  /* Typography — IBM Plex on the console type scale */
-  --mat-sys-body-large-font: var(--font-sans);
-  --mat-sys-body-large-size: var(--text-base);
-  --mat-sys-body-large-line-height: var(--leading-base);
-  --mat-sys-body-large-weight: var(--weight-regular);
-  --mat-sys-body-large-tracking: 0;
-  --mat-sys-body-large: var(--weight-regular) var(--text-base) / var(--leading-base) var(--font-sans);
-
-  --mat-sys-body-medium-font: var(--font-sans);
-  --mat-sys-body-medium-size: var(--text-md);
-  --mat-sys-body-medium-line-height: var(--leading-base);
-  --mat-sys-body-medium-weight: var(--weight-regular);
-  --mat-sys-body-medium-tracking: 0;
-  --mat-sys-body-medium: var(--weight-regular) var(--text-md) / var(--leading-base) var(--font-sans);
-
-  --mat-sys-body-small-font: var(--font-sans);
-  --mat-sys-body-small-size: var(--text-sm);
-  --mat-sys-body-small-line-height: var(--leading-base);
-  --mat-sys-body-small-weight: var(--weight-regular);
-  --mat-sys-body-small-tracking: 0;
-  --mat-sys-body-small: var(--weight-regular) var(--text-sm) / var(--leading-base) var(--font-sans);
-
-  --mat-sys-label-large-font: var(--font-sans);
-  --mat-sys-label-large-size: var(--text-md);
-  --mat-sys-label-large-line-height: var(--leading-tight);
-  --mat-sys-label-large-weight: var(--weight-medium);
-  --mat-sys-label-large-weight-prominent: var(--weight-semibold);
-  --mat-sys-label-large-tracking: 0;
-  --mat-sys-label-large: var(--weight-medium) var(--text-md) / var(--leading-tight) var(--font-sans);
-
-  --mat-sys-label-medium-font: var(--font-sans);
-  --mat-sys-label-medium-size: var(--text-sm);
-  --mat-sys-label-medium-line-height: var(--leading-tight);
-  --mat-sys-label-medium-weight: var(--weight-medium);
-  --mat-sys-label-medium-weight-prominent: var(--weight-semibold);
-  --mat-sys-label-medium-tracking: 0;
-  --mat-sys-label-medium: var(--weight-medium) var(--text-sm) / var(--leading-tight) var(--font-sans);
-
-  --mat-sys-label-small-font: var(--font-sans);
-  --mat-sys-label-small-size: var(--text-xs);
-  --mat-sys-label-small-line-height: var(--leading-tight);
-  --mat-sys-label-small-weight: var(--weight-medium);
-  --mat-sys-label-small-tracking: 0;
-  --mat-sys-label-small: var(--weight-medium) var(--text-xs) / var(--leading-tight) var(--font-sans);
-
-  --mat-sys-title-large-font: var(--font-display);
-  --mat-sys-title-large-size: var(--text-2xl);
-  --mat-sys-title-large-line-height: var(--leading-tight);
-  --mat-sys-title-large-weight: var(--weight-semibold);
-  --mat-sys-title-large-tracking: -0.01em;
-  --mat-sys-title-large: var(--weight-semibold) var(--text-2xl) / var(--leading-tight) var(--font-display);
-
-  --mat-sys-title-medium-font: var(--font-display);
-  --mat-sys-title-medium-size: var(--text-lg);
-  --mat-sys-title-medium-line-height: var(--leading-tight);
-  --mat-sys-title-medium-weight: var(--weight-semibold);
-  --mat-sys-title-medium-tracking: -0.01em;
-  --mat-sys-title-medium: var(--weight-semibold) var(--text-lg) / var(--leading-tight) var(--font-display);
-
-  --mat-sys-title-small-font: var(--font-display);
-  --mat-sys-title-small-size: var(--text-base);
-  --mat-sys-title-small-line-height: var(--leading-tight);
-  --mat-sys-title-small-weight: var(--weight-semibold);
-  --mat-sys-title-small-tracking: -0.01em;
-  --mat-sys-title-small: var(--weight-semibold) var(--text-base) / var(--leading-tight) var(--font-display);
-
-  --mat-sys-headline-small-font: var(--font-display);
-  --mat-sys-headline-small-size: var(--text-xl);
-  --mat-sys-headline-small-line-height: var(--leading-tight);
-  --mat-sys-headline-small-weight: var(--weight-semibold);
-  --mat-sys-headline-small-tracking: -0.01em;
-  --mat-sys-headline-small: var(--weight-semibold) var(--text-xl) / var(--leading-tight) var(--font-display);
-
-  --mat-sys-headline-medium-font: var(--font-display);
-  --mat-sys-headline-medium-size: var(--text-2xl);
-  --mat-sys-headline-medium-line-height: var(--leading-tight);
-  --mat-sys-headline-medium-weight: var(--weight-semibold);
-  --mat-sys-headline-medium-tracking: -0.01em;
-  --mat-sys-headline-medium: var(--weight-semibold) var(--text-2xl) / var(--leading-tight) var(--font-display);
-
-  --mat-sys-headline-large-font: var(--font-display);
-  --mat-sys-headline-large-size: var(--text-4xl);
-  --mat-sys-headline-large-line-height: var(--leading-tight);
-  --mat-sys-headline-large-weight: var(--weight-semibold);
-  --mat-sys-headline-large-tracking: -0.02em;
-  --mat-sys-headline-large: var(--weight-semibold) var(--text-4xl) / var(--leading-tight) var(--font-display);
-
-  --mat-sys-display-small-font: var(--font-display);
-  --mat-sys-display-small-size: var(--text-4xl);
-  --mat-sys-display-small-line-height: var(--leading-tight);
-  --mat-sys-display-small-weight: var(--weight-semibold);
-  --mat-sys-display-small-tracking: -0.02em;
-  --mat-sys-display-small: var(--weight-semibold) var(--text-4xl) / var(--leading-tight) var(--font-display);
-
-  --mat-sys-display-medium-font: var(--font-display);
-  --mat-sys-display-medium-size: var(--text-4xl);
-  --mat-sys-display-medium-line-height: var(--leading-tight);
-  --mat-sys-display-medium-weight: var(--weight-semibold);
-  --mat-sys-display-medium-tracking: -0.02em;
-  --mat-sys-display-medium: var(--weight-semibold) var(--text-4xl) / var(--leading-tight) var(--font-display);
-
-  --mat-sys-display-large-font: var(--font-display);
-  --mat-sys-display-large-size: var(--text-4xl);
-  --mat-sys-display-large-line-height: var(--leading-tight);
-  --mat-sys-display-large-weight: var(--weight-semibold);
-  --mat-sys-display-large-tracking: -0.02em;
-  --mat-sys-display-large: var(--weight-semibold) var(--text-4xl) / var(--leading-tight) var(--font-display);
+/* Material cards take the card surface: border, radius 8, no shadow */
+.mat-mdc-card {
+  --mat-card-elevated-container-elevation: none;
+  --mat-card-outlined-outline-color: var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius) !important;
+  box-shadow: none !important;
 }
 
 /* ngx-charts legend overrides for dark theme */
@@ -496,57 +771,7 @@
   color: var(--color-primary);
 }
 
-/* ===========================================
-   Base Styles
-   =========================================== */
-html, body {
-  height: 100%;
-}
 
-body {
-  margin: 0;
-  padding-top: var(--header-height-mobile);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--color-text-primary);
-  background-color: var(--color-background);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  font-feature-settings: "ss01", "cv11", "tnum";
-}
-
-@media (min-width: 600px) {
-  body {
-    padding-top: var(--header-height-desktop);
-  }
-}
-
-/* Tabular numerals for IDs, counters, timestamps, kWh, currency */
-.mono, code, kbd, samp, pre,
-.cell-id, .timestamp, .meter-value, .currency,
-td.numeric, .numeric {
-  font-family: var(--font-mono);
-  font-feature-settings: "tnum", "zero";
-}
-
-/* Display/heading rhythm */
-h1, h2, h3, h4, h5, h6,
-.mat-mdc-card-title,
-mat-card-title {
-  font-family: var(--font-display);
-  letter-spacing: -0.01em;
-  font-weight: 600;
-}
-
-/* Subtle global card refinement */
-.mat-mdc-card,
-mat-card {
-  border-radius: var(--card-border-radius) !important;
-  border: 1px solid var(--color-border-light);
-  box-shadow: var(--elevation-1) !important;
-}
 
 /* ===========================================
    Utility Classes
@@ -623,10 +848,6 @@ mat-card {
 /* ===========================================
    Form Layout Utilities
    =========================================== */
-.form-grid {
-  display: grid;
-  gap: var(--spacing-md);
-}
 
 .form-row {
   display: flex;

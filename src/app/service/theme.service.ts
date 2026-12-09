@@ -67,8 +67,8 @@ export class ThemeService {
     // Update mobile browser theme-color
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (metaThemeColor) {
-      // Keep in step with --color-header-surface in styles.css
-      metaThemeColor.setAttribute('content', theme === 'dark' ? '#06090f' : '#0f172a');
+      // Keep in step with --color-bg in styles.css
+      metaThemeColor.setAttribute('content', theme === 'dark' ? '#0d1117' : '#f4f6f9');
     }
   }
 

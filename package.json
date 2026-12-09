@@ -6,7 +6,8 @@
     "start": "ng serve",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "build": "ng build"
+    "build": "ng build",
+    "icons": "node scripts/build-icons.mjs"
   },
   "private": true,
   "dependencies": {
@@ -21,6 +22,10 @@
     "@angular/platform-browser-dynamic": "^22.2.3",
     "@angular/router": "^22.2.3",
     "@angular/service-worker": "^22.2.3",
+    "@fontsource/fira-mono": "^5.3.1",
+    "@fontsource/fira-sans": "^5.3.1",
+    "@fontsource/fira-sans-condensed": "^5.3.1",
+    "@material-symbols/svg-400": "^0.50.0",
     "@ngx-translate/core": "^18.0.0",
     "@ngx-translate/http-loader": "^18.0.0",
     "@swimlane/ngx-charts": "^25.0.0",

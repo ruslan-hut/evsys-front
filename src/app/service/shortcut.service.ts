@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { AccountService } from './account.service';
+import { GOTO_KEYS, NAV } from '../shell/nav';
 
 /** A single entry in the command palette. */
 export interface Command {
@@ -23,41 +24,19 @@ export interface Command {
 }
 
 const COMMANDS: Command[] = [
-  { id: 'points', labelKey: 'shortcuts.commands.points', groupKey: 'shortcuts.groups.operations', icon: 'ev_station', hint: 'g p', route: '/points', keywords: 'chargers stations' },
-  { id: 'transactions', labelKey: 'shortcuts.commands.transactions', groupKey: 'shortcuts.groups.operations', icon: 'receipt_long', hint: 'g t', route: '/transactions', adminOnly: true, keywords: 'sessions charges' },
-
-  { id: 'overview', labelKey: 'shortcuts.commands.overview', groupKey: 'shortcuts.groups.monitoring', icon: 'space_dashboard', hint: 'g o', route: '/overview', adminOnly: true, keywords: 'dashboard live load sessions online errors' },
-  { id: 'dashboard', labelKey: 'shortcuts.commands.dashboard', groupKey: 'shortcuts.groups.monitoring', icon: 'insights', hint: 'g d', route: '/dashboard', adminOnly: true, keywords: 'consumption chart' },
-  { id: 'statistic', labelKey: 'shortcuts.commands.statistic', groupKey: 'shortcuts.groups.monitoring', icon: 'bar_chart', route: '/statistic', adminOnly: true },
-  { id: 'uptime', labelKey: 'shortcuts.commands.uptime', groupKey: 'shortcuts.groups.monitoring', icon: 'monitor_heart', route: '/reports?tab=uptime', adminOnly: true },
-  { id: 'power', labelKey: 'shortcuts.commands.power', groupKey: 'shortcuts.groups.monitoring', icon: 'bolt', route: '/reports?tab=power', adminOnly: true },
-  { id: 'smart', labelKey: 'shortcuts.commands.smart', groupKey: 'shortcuts.groups.monitoring', icon: 'ev_station', route: '/reports?tab=smart', adminOnly: true },
-  { id: 'siteLoad', labelKey: 'shortcuts.commands.siteLoad', groupKey: 'shortcuts.groups.monitoring', icon: 'electric_meter', route: '/reports?tab=concurrency', adminOnly: true, keywords: 'concurrency simultaneous peak load site' },
-  { id: 'export', labelKey: 'shortcuts.commands.export', groupKey: 'shortcuts.groups.monitoring', icon: 'file_download', route: '/export', adminOnly: true, keywords: 'download csv' },
-
-  { id: 'users', labelKey: 'shortcuts.commands.users', groupKey: 'shortcuts.groups.management', icon: 'group', hint: 'g u', route: '/users', adminOnly: true },
-  { id: 'tags', labelKey: 'shortcuts.commands.tags', groupKey: 'shortcuts.groups.management', icon: 'nfc', route: '/user-tags', adminOnly: true, keywords: 'rfid cards' },
-  { id: 'mail', labelKey: 'shortcuts.commands.mail', groupKey: 'shortcuts.groups.management', icon: 'mail', route: '/mail-subscriptions', adminOnly: true },
-  { id: 'aiAnalysis', labelKey: 'shortcuts.commands.aiAnalysis', groupKey: 'shortcuts.groups.management', icon: 'auto_awesome', route: '/ai-analysis', adminRoleOnly: true, keywords: 'ai openai weekly report analysis' },
-  { id: 'webhooks', labelKey: 'shortcuts.commands.webhooks', groupKey: 'shortcuts.groups.management', icon: 'webhook', route: '/webhooks', adminOnly: true },
-
-  { id: 'syslog', labelKey: 'shortcuts.commands.systemLog', groupKey: 'shortcuts.groups.diagnostics', icon: 'terminal', hint: 'g l', route: '/log/system', adminOnly: true },
-  { id: 'paylog', labelKey: 'shortcuts.commands.paymentLog', groupKey: 'shortcuts.groups.diagnostics', icon: 'account_balance_wallet', route: '/log/pay', adminOnly: true },
-  { id: 'retries', labelKey: 'shortcuts.commands.paymentRetries', groupKey: 'shortcuts.groups.diagnostics', icon: 'autorenew', route: '/payment-retries', adminOnly: true },
-
+  ...NAV.flatMap(section => section.entries.map(entry => ({
+    id: entry.id,
+    labelKey: entry.labelKey,
+    groupKey: section.labelKey ?? 'nav.groups.main',
+    icon: entry.icon,
+    hint: entry.goto ? `g ${entry.goto}` : undefined,
+    keywords: entry.keywords,
+    route: entry.route,
+    adminOnly: entry.access === 'staff',
+    adminRoleOnly: entry.access === 'admin',
+  }))),
   { id: 'profile', labelKey: 'shortcuts.commands.profile', groupKey: 'shortcuts.groups.account', icon: 'account_circle', route: '/user-profile', keywords: 'theme language appearance' },
 ];
-
-/** Second key of a `g` sequence -> route. */
-const GOTO_KEYS: Record<string, string> = {
-  p: '/points',
-  t: '/transactions',
-  d: '/dashboard',
-  o: '/overview',
-  u: '/users',
-  l: '/log/system',
-  r: '/reports',
-};
 
 /** How long after `g` the second key still counts as part of the sequence. */
 const SEQUENCE_TIMEOUT_MS = 1500;

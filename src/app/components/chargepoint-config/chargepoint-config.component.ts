@@ -95,7 +95,7 @@ export class ChargepointConfigComponent implements OnInit {
   }
 
   close(){
-    this.router.navigate(['/points']);
+    this.router.navigate(['/stations']);
   }
 
   setValueForKey(keyToUpdate: string, newValue: string): void {

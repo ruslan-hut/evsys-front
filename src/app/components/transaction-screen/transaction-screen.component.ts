@@ -190,6 +190,6 @@ export class TransactionScreenComponent implements OnInit, OnDestroy {
   }
 
   close(): void {
-    this.router.navigate(['/points']).then(_ => {});
+    this.router.navigate(['/stations']).then(_ => {});
   }
 }
