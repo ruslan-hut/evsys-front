@@ -73,7 +73,7 @@
         <button mat-button (click)="dialogRef?.close('no')">{{ 'common.close' | translate }}</button>
       }
       @if (canStartTransaction(connector)) {
-        <button mat-flat-button color="primary" (click)="onStartConnector(connector)">{{ 'connectorInfo.start' | translate }}</button>
+        <button mat-flat-button color="primary" [disabled]="starting" (click)="onStartConnector(connector)">{{ 'connectorInfo.start' | translate }}</button>
       } @else {
         @if (connector.state !== 'unavailable') {
           @if (connector.current_transaction_id > 0) {

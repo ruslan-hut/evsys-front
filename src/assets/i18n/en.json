@@ -282,7 +282,10 @@
     "noPaymentMethod": "No valid payment card on your account. Add one in the WattBrews app (app.wattbrews.me) to start a session.",
     "transactionStarted": "Transaction started",
     "transactionStopped": "Transaction stopped",
-    "connectorUnlocked": "Connector unlocked"
+    "connectorUnlocked": "Connector unlocked",
+    "startNoAnswer": "No answer to the start in 30 s. It may have been refused, for example by the card check. Check the sessions list",
+    "startStationTimeout": "The charger did not start a session within 90 s",
+    "startFailed": "Start failed"
   },
   "chargepointInfoActions": {
     "resetTitle": "Reset",

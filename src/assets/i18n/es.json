@@ -282,7 +282,10 @@
     "noPaymentMethod": "Tu cuenta no tiene una tarjeta de pago válida. Añádela en la app WattBrews (app.wattbrews.me) para iniciar una sesión.",
     "transactionStarted": "Transacción iniciada",
     "transactionStopped": "Transacción detenida",
-    "connectorUnlocked": "Conector desbloqueado"
+    "connectorUnlocked": "Conector desbloqueado",
+    "startNoAnswer": "Sin respuesta al inicio en 30 s. Puede haber sido rechazado, por ejemplo por la comprobación de la tarjeta. Revisa la lista de sesiones",
+    "startStationTimeout": "El cargador no inició la sesión en 90 s",
+    "startFailed": "No se pudo iniciar"
   },
   "chargepointInfoActions": {
     "resetTitle": "Reiniciar",

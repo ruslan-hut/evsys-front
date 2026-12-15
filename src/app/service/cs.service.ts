@@ -33,10 +33,6 @@ export class CSService {
       )
   }
 
-  startTransaction(chargePointId: string, connectorId:number): Observable<CsCommandResponse> {
-    return this.sendCsCommand(chargePointId, connectorId, "RemoteStartTransaction", "")
-  }
-
   stopTransaction(chargePointId: string, connectorId:number, transactionID: string): Observable<CsCommandResponse> {
     return this.sendCsCommand(chargePointId, connectorId, "RemoteStopTransaction", transactionID)
   }

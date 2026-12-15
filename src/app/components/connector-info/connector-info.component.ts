@@ -1,6 +1,6 @@
 import { Component, Inject, Input, OnInit, OnDestroy, Optional, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
-import { Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { Subject, TimeoutError } from 'rxjs';
+import { filter, finalize, take, takeUntil, timeout } from 'rxjs/operators';
 import { Connector } from '../../models/connector';
 import { DialogData } from '../../models/dialog-data';
 import { BasicDialogComponent } from '../dialogs/basic/basic-dialog.component';
@@ -11,6 +11,9 @@ import { CSService } from '../../service/cs.service';
 import { User } from '../../models/user';
 import { ErrorService } from '../../service/error.service';
 import { ChargepointService } from '../../service/chargepoint.service';
+import { TransactionService } from '../../service/transaction.service';
+import { WebsocketService } from '../../service/websocket.service';
+import { WsMessage } from '../../models/ws-message';
 import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelActionRow } from '@angular/material/expansion';
 import { MatButton } from '@angular/material/button';
 
@@ -24,10 +27,21 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
   imports: [MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelActionRow, MatButton, TranslatePipe]
 })
 export class ConnectorInfoComponent implements OnInit, OnDestroy {
+  /**
+   * How long to wait for the first `stage: start` message. evsys-back answers
+   * only once the card check has passed, and that check may first settle an
+   * unpaid session (up to 25 s); a refused start is not answered at all (P-244).
+   */
+  static readonly START_NO_ANSWER_MS = 30_000;
+  /** Once `waiting` is coming (every 2 s), a longer gap means the connection is gone. */
+  static readonly START_SILENCE_MS = 15_000;
+
   private readonly csService = inject(CSService);
   private readonly errorService = inject(ErrorService);
   private readonly chargePointService = inject(ChargepointService);
   private readonly accountService = inject(AccountService);
+  private readonly transactionService = inject(TransactionService);
+  private readonly websocketService = inject(WebsocketService);
   readonly dialog = inject(MatDialog);
   readonly timeService = inject(TimeService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -38,6 +52,9 @@ export class ConnectorInfoComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   @Input() connector: Connector | undefined;
+
+  /** A start was sent and its outcome has not come yet. */
+  starting = false;
 
   constructor() {
     if (this.data) {
@@ -154,15 +171,51 @@ export class ConnectorInfoComponent implements OnInit, OnDestroy {
       takeUntil(this.destroy$)
     ).subscribe(result => {
       if (result === 'yes') {
-        this.csService.startTransaction(connector.charge_point_id, parseInt(connector.connector_id)).pipe(
-          take(1)
-        ).subscribe({
-          next: (result) => {
-            this.csService.processCentralSystemResponse(result, this.translate.instant('connectorActions.transactionStarted'));
-          }
-        });
+        this.sendStart(connector);
       }
     });
+  }
+
+  /**
+   * Starts a session with the signed-in staff member's own tag, the way the
+   * driver app does: WS StartTransaction, the tag is put in by evsys-back.
+   * The outcome comes over WS as `stage: start` messages; it is not tied to
+   * this component's lifetime, so closing the dialog still shows the result.
+   */
+  private sendStart(connector: Connector): void {
+    this.starting = true;
+    this.cdr.markForCheck();
+
+    this.websocketService.receive().pipe(
+      filter((msg: WsMessage) => msg.stage === 'start'),
+      timeout({
+        first: ConnectorInfoComponent.START_NO_ANSWER_MS,
+        each: ConnectorInfoComponent.START_SILENCE_MS
+      }),
+      filter((msg: WsMessage) => msg.status === 'success' || msg.status === 'error'),
+      take(1),
+      finalize(() => {
+        this.starting = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: (msg: WsMessage) => {
+        if (msg.status === 'success') {
+          this.errorService.handle(this.translate.instant('connectorActions.transactionStarted'));
+        } else if (msg.info === 'timeout') {
+          this.errorService.handle(this.translate.instant('connectorActions.startStationTimeout'));
+        } else {
+          this.errorService.handle(msg.info || this.translate.instant('connectorActions.startFailed'));
+        }
+      },
+      error: (err: unknown) => {
+        if (err instanceof TimeoutError) {
+          this.errorService.handle(this.translate.instant('connectorActions.startNoAnswer'));
+        }
+      }
+    });
+
+    this.transactionService.startTransaction(connector.charge_point_id, parseInt(connector.connector_id, 10));
   }
 
   stopConnector(connector: Connector): void {
