@@ -32,7 +32,8 @@ const PUBLIC_ROUTES = [
   '/account/login',
   '/privacy',
   '/terms',
-  '/company-info'
+  '/company-info',
+  '/roaming-tariff'
 ];
 
 @Component({

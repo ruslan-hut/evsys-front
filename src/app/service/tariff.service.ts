@@ -20,13 +20,13 @@ export class TariffService {
               price_components: [
                 {
                   type: 'ENERGY',
-                  price: 0.29,
+                  price: 0.405,
                   step_size: 1
                 }
               ]
             }
           ],
-          last_updated: '2024-09-01T00:00:00Z'
+          last_updated: '2026-12-14T22:07:21Z'
         }
       ],
       status_code: 1000,

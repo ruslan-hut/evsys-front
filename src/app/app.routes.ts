@@ -209,8 +209,7 @@ export const routes: Routes = [
   },
   {
     path: 'roaming-tariff',
-    loadComponent: () => import('./components/tariff/tariff.component').then(m => m.TariffComponent),
-    canActivate: [authGuard]
+    loadComponent: () => import('./components/tariff/tariff.component').then(m => m.TariffComponent)
   },
   {
     path: 'mail-subscriptions',

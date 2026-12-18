@@ -11,7 +11,7 @@
     <ng-template gkCell="network" let-row><span class="mono">ES*H2P</span></ng-template>
     <ng-template gkCell="country" let-row>Spain</ng-template>
     <ng-template gkCell="price" let-row>
-      {{ row.elements[0]?.price_components[0]?.price | currency: row.currency }}
+      {{ row.elements[0]?.price_components[0]?.price | currency: row.currency : 'symbol' : '1.2-3' }}
     </ng-template>
   </gk-table>
 </section>

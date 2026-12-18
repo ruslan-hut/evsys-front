@@ -785,7 +785,7 @@
       "tariffId": "Tariff ID",
       "network": "Network",
       "country": "Country",
-      "pricePerKwh": "Price (kW/h)"
+      "pricePerKwh": "Price (€/kWh)"
     },
     "footer": "Excluding tax per kWh…"
   },

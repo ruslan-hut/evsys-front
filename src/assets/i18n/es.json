@@ -785,7 +785,7 @@
       "tariffId": "ID de tarifa",
       "network": "Red",
       "country": "País",
-      "pricePerKwh": "Precio (kW/h)"
+      "pricePerKwh": "Precio (€/kWh)"
     },
     "footer": "Impuestos excluidos por kWh…"
   },
