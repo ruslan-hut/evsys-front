@@ -4,6 +4,8 @@ import { CurrencyPipe } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { TariffService } from '../../service/tariff.service';
+import { AccountService } from '../../service/account.service';
+import { isStaff } from '../../helpers/auth.guard';
 import { TariffData } from '../../models/tariff';
 import { PageHeader } from '../../kit/page-header';
 import { Cell, Table, TableColumn } from '../../kit/table';
@@ -14,10 +16,14 @@ import { Cell, Table, TableColumn } from '../../kit/table';
   templateUrl: './tariff.component.html',
   styleUrl: './tariff.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.bare]': 'bare()' },
   imports: [CurrencyPipe, TranslatePipe, PageHeader, Table, Cell],
 })
 export class TariffComponent {
   private readonly translate = inject(TranslateService);
+  private readonly user = toSignal(inject(AccountService).user$, { initialValue: null });
+  /** bare is true when the page opens without the console frame, for guests and drivers. */
+  protected readonly bare = computed(() => !isStaff(this.user()));
   readonly rows: TariffData[] = inject(TariffService).getTariff().data ?? [];
 
   readonly updated = this.rows[0]?.last_updated
