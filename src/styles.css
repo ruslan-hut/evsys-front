@@ -554,6 +554,14 @@ pre,
   margin: 0;
 }
 
+/* The button lays its content out as a line of 24px text, which drops a 20px
+   gk-icon below centre. */
+.mat-mdc-icon-button:has(> .gk-icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* Flags use mat-slide-toggle; keep its label in body type */
 .mat-mdc-slide-toggle .mdc-label {
   font-size: var(--text-base);
