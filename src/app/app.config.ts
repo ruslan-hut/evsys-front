@@ -24,7 +24,7 @@ export const appConfig: ApplicationConfig = {
         provideZoneChangeDetection({ eventCoalescing: true }),
         provideRouter(routes),
         provideAnimations(),
-        provideHttpClient(withInterceptors([tokenInterceptor, errorInterceptor])),
+        provideHttpClient(withInterceptors([errorInterceptor, tokenInterceptor])),
         provideNativeDateAdapter(),
         { provide: LOCALE_ID, useValue: 'en-GB' },
         { provide: MAT_DATE_LOCALE, useValue: 'en-GB' },

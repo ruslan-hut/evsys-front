@@ -5,7 +5,7 @@ import {BehaviorSubject, map, ReplaySubject} from "rxjs";
 import { HttpClient } from "@angular/common/http";
 import {Router} from "@angular/router";
 import {environment} from "../../environments/environment";
-import {getAuth, onAuthStateChanged} from "firebase/auth";
+import {Auth, getAuth, onAuthStateChanged, onIdTokenChanged} from "firebase/auth";
 
 @Injectable({
   providedIn: 'root'
@@ -23,6 +23,7 @@ export class AccountService {
   public authReady$ = this.authReadySubject.asObservable();
 
   private token : string|null = null;
+  private firebaseAuth: Auth|null = null;
 
   constructor() {
     this.token = localStorage.getItem('token');
@@ -49,6 +50,28 @@ export class AccountService {
     return this.token;
   }
 
+  /**
+   * idToken returns the token to send with an API request. For a Firebase
+   * user it asks Firebase, which renews a token that is about to expire;
+   * forceRefresh renews it regardless.
+   */
+  async idToken(forceRefresh = false): Promise<string|null> {
+    const user = this.firebaseAuth?.currentUser;
+    if (!user || this.isLocalUser()) {
+      return this.token;
+    }
+    try {
+      return await user.getIdToken(forceRefresh);
+    } catch {
+      return this.token;
+    }
+  }
+
+  /** canRefreshToken reports whether a rejected token may be renewed and the request repeated. */
+  canRefreshToken(): boolean {
+    return !!this.firebaseAuth?.currentUser && !this.isLocalUser();
+  }
+
   private isLocalUser() : boolean {
     if (!this.token) {
       return false;
@@ -63,6 +86,12 @@ export class AccountService {
       this.onNewToken(this.token);
     } else {
       const auth = getAuth();
+      this.firebaseAuth = auth;
+      // Firebase renews the ID token hourly; pass the renewed one on to the
+      // stored session and the WebSocket, which read it from user$.
+      onIdTokenChanged(auth, (user) => {
+        user?.getIdToken().then((token) => this.onTokenRenewed(token));
+      });
       onAuthStateChanged(auth, (user) => {
         if (user) {
           this.updateFirebaseToken();
@@ -74,6 +103,14 @@ export class AccountService {
       })
     }
 
+  }
+
+  private onTokenRenewed(token: string) {
+    const user = this.userValue;
+    if (!user || !user.token || user.token === token) {
+      return;
+    }
+    this.userSubject.next({...user, token});
   }
 
   private onNewToken(token: string|null) {
