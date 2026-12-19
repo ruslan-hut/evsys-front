@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnDestroy, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MatButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
 import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
@@ -14,8 +15,8 @@ import { LoggerService } from '../../../service/logger.service';
 import { ChargepointService } from '../../../service/chargepoint.service';
 import { getToday } from '../../../helpers/date-ranges';
 import { LocationScope } from '../../../shell/location-scope';
+import { LiveStatus } from '../../live-status/live-status';
 import { PageHeader } from '../../../kit/page-header';
-import { Badge } from '../../../kit/badge';
 import { Icon } from '../../../kit/icon';
 import { DateRange as DateRangeField, fromISODate, toISODate } from '../../../kit/date-range';
 import { Cell, Table, TableColumn } from '../../../kit/table';
@@ -34,6 +35,9 @@ import { downloadCsv, isFaultText, logDay, logTime } from '../log-time';
   imports: [
     FormsModule,
     MatButton,
+    MatIconButton,
+    MatTooltip,
+    LiveStatus,
     MatFormField,
     MatLabel,
     MatPrefix,
@@ -43,7 +47,6 @@ import { downloadCsv, isFaultText, logDay, logTime } from '../log-time';
     MatProgressBar,
     TranslatePipe,
     PageHeader,
-    Badge,
     Icon,
     DateRangeField,
     Table,
@@ -62,6 +65,9 @@ export class LoggerComponent implements OnDestroy {
   readonly chargePoint = signal('');
   readonly query = signal('');
   readonly loading = signal(true);
+  /** When the list last changed: a reload or a live record. */
+  readonly updatedAt = signal<Date | null>(null);
+  private readonly refresh = signal(0);
 
   private readonly messages = signal<Message[]>([]);
   readonly online = toSignal(this.logger.isOnline$, { initialValue: false });
@@ -115,9 +121,18 @@ export class LoggerComponent implements OnDestroy {
     this.logger
       .getMessages()
       .pipe(takeUntilDestroyed())
-      .subscribe(messages => this.messages.set([...messages]));
+      .subscribe(messages => {
+        this.messages.set([...messages]);
+        this.updatedAt.set(new Date());
+      });
 
-    const query = computed(() => ({ from: this.from(), to: this.to(), cp: this.chargePoint(), loc: this.scope.id() }));
+    const query = computed(() => ({
+      from: this.from(),
+      to: this.to(),
+      cp: this.chargePoint(),
+      loc: this.scope.id(),
+      refresh: this.refresh(),
+    }));
     toObservable(query)
       .pipe(
         debounceTime(150),
@@ -139,6 +154,10 @@ export class LoggerComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.logger.onStop();
+  }
+
+  reload(): void {
+    this.refresh.update(n => n + 1);
   }
 
   exportCsv(): void {

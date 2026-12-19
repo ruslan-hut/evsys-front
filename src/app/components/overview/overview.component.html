@@ -2,20 +2,12 @@
   [title]="'nav.overview' | translate"
   [subtitle]="scope.id() ? scope.nameOf(scope.id()) : ('shell.allLocations' | translate)"
 >
-  <span class="updated">
-    @if (failed()) {
-      <gk-icon name="cloud_off" [size]="16" class="error" />
-      <span class="compact-hide">{{ 'overview.updateFailed' | translate }}</span>
-    } @else if (data()) {
-      @if (live()) {
-        <span class="live" [matTooltip]="'overview.liveHint' | translate: { seconds: refreshSeconds }">
-          <span class="live-dot" aria-hidden="true"></span><span class="compact-hide">{{ 'overview.live' | translate }}</span>
-        </span>
-      }
-      <span class="compact-hide">{{ 'overview.updated' | translate }}</span>
-      <span class="num">{{ generatedAt() | date: 'HH:mm:ss' }}</span>
-    }
-  </span>
+  <app-live-status
+    [live]="live()"
+    [failed]="failed()"
+    [updatedAt]="data() ? generatedAt() : null"
+    [hint]="'overview.liveHint' | translate: { seconds: refreshSeconds }"
+  />
   <gk-segmented
     [options]="periodOptions()"
     [value]="period()"

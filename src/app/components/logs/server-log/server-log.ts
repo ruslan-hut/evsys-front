@@ -3,17 +3,19 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { MatButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
 import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { catchError, debounceTime, map, of, switchMap, tap } from 'rxjs';
+import { catchError, debounceTime, map, of, switchMap, tap, timer } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import { LogMessage } from '../../../models/log-message';
 import { ErrorService } from '../../../service/error.service';
 import { getLast7Days } from '../../../helpers/date-ranges';
+import { LiveStatus } from '../../live-status/live-status';
 import { PageHeader } from '../../../kit/page-header';
 import { Badge, BadgeStatus } from '../../../kit/badge';
 import { Icon } from '../../../kit/icon';
@@ -29,6 +31,9 @@ const PATHS: Record<ServerLogName, string> = {
   back: environment.readBackLog,
   pay: environment.readPayLog,
 };
+
+/** A period that reaches today is re-read this often; a past one is history. */
+export const LOG_REFRESH_MS = 30_000;
 
 /** levelStatus reads the log's level mark: "!" an error, "?" a warning, anything else info. */
 export function levelStatus(level: string | null | undefined): { status: BadgeStatus; key: string } {
@@ -55,6 +60,9 @@ export function levelStatus(level: string | null | undefined): { status: BadgeSt
   imports: [
     FormsModule,
     MatButton,
+    MatIconButton,
+    MatTooltip,
+    LiveStatus,
     MatFormField,
     MatLabel,
     MatPrefix,
@@ -83,7 +91,13 @@ export class ServerLog {
   readonly to = signal(toISODate(getLast7Days().end));
   readonly query = signal('');
   readonly loading = signal(true);
+  readonly failed = signal(false);
+  readonly updatedAt = signal<Date | null>(null);
+  private readonly refresh = signal(0);
   private readonly messages = signal<LogMessage[]>([]);
+
+  readonly live = computed(() => !this.to() || this.to() >= toISODate(new Date()));
+  readonly refreshSeconds = LOG_REFRESH_MS / 1000;
 
   readonly rows = computed(() => {
     const q = this.query().trim().toLowerCase();
@@ -110,7 +124,7 @@ export class ServerLog {
   protected readonly track = (m: LogMessage, i: number) => `${m.time}|${i}`;
 
   constructor() {
-    const query = computed(() => ({ log: this.log(), from: this.from(), to: this.to() }));
+    const query = computed(() => ({ log: this.log(), from: this.from(), to: this.to(), live: this.live(), refresh: this.refresh() }));
     toObservable(query)
       .pipe(
         debounceTime(150),
@@ -119,20 +133,33 @@ export class ServerLog {
           let params = new HttpParams();
           if (q.from) params = params.set('from', q.from);
           if (q.to) params = params.set('to', q.to);
-          return this.http.get<LogMessage[] | null>(environment.apiUrl + PATHS[q.log], { params }).pipe(
-            map(rows => rows ?? []),
-            catchError(err => {
-              this.errors.handle(err.message);
-              return of([] as LogMessage[]);
-            }),
+          return (q.live ? timer(0, LOG_REFRESH_MS) : timer(0)).pipe(
+            switchMap(tick =>
+              this.http.get<LogMessage[] | null>(environment.apiUrl + PATHS[q.log], { params }).pipe(
+                map(rows => ({ rows: rows ?? [], failed: false })),
+                catchError(err => {
+                  // A failed poll only shows in the header; a load the user
+                  // asked for also reports the error and drops the old rows.
+                  if (tick > 0) return of({ rows: null, failed: true });
+                  this.errors.handle(err.message);
+                  return of({ rows: [] as LogMessage[], failed: true });
+                }),
+              ),
+            ),
           );
         }),
         takeUntilDestroyed(),
       )
-      .subscribe(rows => {
+      .subscribe(result => {
         this.loading.set(false);
-        this.messages.set(rows);
+        this.failed.set(result.failed);
+        if (result.rows) this.messages.set(result.rows);
+        if (!result.failed) this.updatedAt.set(new Date());
       });
+  }
+
+  reload(): void {
+    this.refresh.update(n => n + 1);
   }
 
   exportCsv(): void {

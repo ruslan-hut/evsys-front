@@ -2,9 +2,23 @@
   [title]="'nav.ocppLog' | translate"
   [subtitle]="scope.id() ? scope.nameOf(scope.id()) : ('shell.allLocations' | translate)"
 >
-  <gk-badge gkPageMeta [status]="online() ? 'ok' : 'offline'" [dot]="true">
-    {{ (online() ? 'logs.live' : 'logs.disconnected') | translate }}
-  </gk-badge>
+  <app-live-status
+    [live]="online()"
+    [failed]="!online()"
+    failedKey="logs.disconnected"
+    [updatedAt]="updatedAt()"
+    [hint]="'logs.liveHint' | translate"
+  />
+  <button
+    matIconButton
+    type="button"
+    (click)="reload()"
+    [disabled]="loading()"
+    [attr.aria-label]="'overview.refresh' | translate"
+    [matTooltip]="'overview.refresh' | translate"
+  >
+    <gk-icon name="refresh" />
+  </button>
   <button matButton="outlined" type="button" (click)="exportCsv()" [disabled]="!rows().length">
     <gk-icon name="download" [size]="18" />
     {{ 'logs.exportCsv' | translate }}

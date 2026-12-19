@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { DatePipe } from '@angular/common';
 import { catchError, map, of, switchMap, tap, timer } from 'rxjs';
 import { MatIconButton } from '@angular/material/button';
 import { MatProgressBar } from '@angular/material/progress-bar';
@@ -12,6 +11,7 @@ import { Dashboard } from '../../models/dashboard';
 import { LoadChartComponent } from './load-chart.component';
 import { LocationScope } from '../../shell/location-scope';
 import { EnergyCard } from '../../energy/energy-card';
+import { LiveStatus } from '../live-status/live-status';
 import { PageHeader } from '../../kit/page-header';
 import { Segmented, SegmentOption } from '../../kit/segmented';
 import { Icon } from '../../kit/icon';
@@ -56,7 +56,7 @@ export function periodStart(period: OverviewPeriod, now: Date): Date {
   styleUrl: './overview.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DatePipe,
+    LiveStatus,
     MatIconButton,
     MatProgressBar,
     MatTooltip,

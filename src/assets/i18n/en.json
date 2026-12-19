@@ -1352,8 +1352,8 @@
     "unassigned": "No location"
   },
   "logs": {
-    "live": "Live",
     "disconnected": "Disconnected",
+    "liveHint": "Records appear as they arrive",
     "exportCsv": "Export CSV",
     "chargePoint": "Charge point",
     "allChargePoints": "All charge points",

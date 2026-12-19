@@ -1,4 +1,20 @@
 <gk-page-header [title]="titleKey() | translate">
+  <app-live-status
+    [live]="live()"
+    [failed]="failed()"
+    [updatedAt]="updatedAt()"
+    [hint]="'overview.liveHint' | translate: { seconds: refreshSeconds }"
+  />
+  <button
+    matIconButton
+    type="button"
+    (click)="reload()"
+    [disabled]="loading()"
+    [attr.aria-label]="'overview.refresh' | translate"
+    [matTooltip]="'overview.refresh' | translate"
+  >
+    <gk-icon name="refresh" />
+  </button>
   <button matButton="outlined" type="button" (click)="exportCsv()" [disabled]="!rows().length">
     <gk-icon name="download" [size]="18" />
     {{ 'logs.exportCsv' | translate }}
