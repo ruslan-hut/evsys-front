@@ -782,6 +782,8 @@
     "copied": "Copied",
     "copyFailed": "Could not copy. Select the password and copy it by hand.",
     "saveFailed": "The password was not saved.",
+    "saveUnknown": "The server did not confirm the save, so the password may already be changed. Keep it, check the state above and save again if needed.",
+    "tooLong": "The password is too long: at most {{max}} characters.",
     "onceOnly": "The password can be seen and copied only until you leave this page. Afterwards it cannot be shown, only replaced.",
     "replaceTitle": "Replace the station password?",
     "replaceText": "The new password must be entered on the station too. Until then its connections appear in the log as wrong_password.",

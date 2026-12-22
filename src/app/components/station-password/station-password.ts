@@ -11,7 +11,7 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Subscription, filter } from 'rxjs';
 
-import { serverMessage } from '../../helpers/error.interceptor';
+import { isRejected, serverMessage } from '../../helpers/error.interceptor';
 import { Badge } from '../../kit/badge';
 import { Icon } from '../../kit/icon';
 import { DatePipe } from '../../kit/pipes';
@@ -61,8 +61,11 @@ export class StationPassword {
   protected readonly saved = signal(false);
   /** null until a save fails, then the server's explanation, which may be empty. */
   protected readonly saveError = signal<string | null>(null);
+  /** The save got no definite answer, so the password may have changed. */
+  protected readonly saveUnknown = signal(false);
   protected readonly copied = signal<boolean | null>(null);
 
+  protected readonly tooLong = computed(() => this.password().length > PASSWORD_MAX_LENGTH);
   protected readonly canSave = computed(
     () => isValidStationPassword(this.password()) && !this.loading() && !this.saving() && !this.saved(),
   );
@@ -101,6 +104,7 @@ export class StationPassword {
     this.password.set(password);
     this.saved.set(false);
     this.saveError.set(null);
+    this.saveUnknown.set(false);
     this.copied.set(null);
   }
 
@@ -139,9 +143,11 @@ export class StationPassword {
   }
 
   private send(): void {
+    const id = this.chargePointId();
     this.saving.set(true);
     this.saveError.set(null);
-    this.request = this.passwords.set(this.chargePointId(), this.password()).subscribe({
+    this.saveUnknown.set(false);
+    this.request = this.passwords.set(id, this.password()).subscribe({
       next: status => {
         this.status.set(status);
         this.loadFailed.set(false);
@@ -150,7 +156,12 @@ export class StationPassword {
       },
       error: (err: unknown) => {
         this.saving.set(false);
-        this.saveError.set(serverMessage(err));
+        if (isRejected(err)) {
+          this.saveError.set(serverMessage(err));
+          return;
+        }
+        this.saveUnknown.set(true);
+        this.load(id);
       },
     });
   }

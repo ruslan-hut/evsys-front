@@ -209,6 +209,36 @@ describe('StationPassword', () => {
       expect(button('save').disabled).toBe(false);
     });
 
+    it('keeps a too long password whole and refuses it', async () => {
+      await start(NOT_SET);
+      expect(field().hasAttribute('maxlength')).toBe(false);
+      await type('goodPassword2345abcdefgh');
+      expect(field().value).toHaveLength(24);
+      expect(text()).toContain('at most 20');
+      expect(button('save').disabled).toBe(true);
+      await type(VALID);
+      expect(text()).not.toContain('at most 20');
+    });
+
+    for (const status of [0, 504]) {
+      it(`rereads the state when a save ends with ${status}`, async () => {
+        await start(NOT_SET);
+        await type(VALID);
+        await click('save');
+        const req = controller.expectOne({ url: URL, method: 'PUT' });
+        if (status) req.flush(null, { status, statusText: 'x' });
+        else req.error(new ProgressEvent('error'));
+        await settle();
+        controller.expectOne({ url: URL, method: 'GET' }).flush(SET);
+        await settle();
+        expect(text()).toContain(t.saveUnknown);
+        expect(text()).not.toContain(t.saveFailed);
+        expect(text()).toContain('Set, changed');
+        expect(field().value).toBe(VALID);
+        expect(button('save').disabled).toBe(false);
+      });
+    }
+
     it('drops the password when the station changes', async () => {
       await start(NOT_SET);
       await type(VALID);

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { errorInterceptor, NOT_AUTHORIZED_KEY, REQUEST_FAILED_KEY, RequestError } from './error.interceptor';
@@ -49,10 +49,11 @@ describe('errorInterceptor', () => {
     }
   });
 
-  it('translates the response into a plain Error, not an HttpErrorResponse', () => {
+  it('translates the response into a plain Error that keeps the status', () => {
     const caught = errorFor(500);
     expect(caught).toBeInstanceOf(Error);
-    expect((caught as unknown as { status?: number }).status).toBeUndefined();
+    expect(caught).not.toBeInstanceOf(HttpErrorResponse);
+    expect((caught as RequestError).status).toBe(500);
   });
 
   it('keeps the backend explanation next to the key', () => {

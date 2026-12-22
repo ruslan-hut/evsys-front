@@ -57,7 +57,7 @@ export class TariffComponent {
   constructor() {
     inject(TariffService).getRoamingTariffs().pipe(takeUntilDestroyed()).subscribe({
       next: (tariffs) => {
-        this.rows.set(tariffs);
+        this.rows.set(tariffs ?? []);
         this.loading.set(false);
       },
       error: () => this.loading.set(false),

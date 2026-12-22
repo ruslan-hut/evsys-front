@@ -782,6 +782,8 @@
     "copied": "Copiada",
     "copyFailed": "No se pudo copiar. Selecciona la contraseña y cópiala a mano.",
     "saveFailed": "La contraseña no se ha guardado.",
+    "saveUnknown": "El servidor no confirmó el guardado, así que la contraseña puede haber cambiado ya. Consérvala, comprueba el estado de arriba y guarda de nuevo si hace falta.",
+    "tooLong": "La contraseña es demasiado larga: máximo {{max}} caracteres.",
     "onceOnly": "La contraseña solo se puede ver y copiar hasta que salgas de esta página. Después no se puede mostrar, solo reemplazar.",
     "replaceTitle": "¿Reemplazar la contraseña de la estación?",
     "replaceText": "La nueva contraseña también debe introducirse en la estación. Hasta entonces sus conexiones aparecerán en el registro como wrong_password.",
