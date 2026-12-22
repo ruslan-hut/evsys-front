@@ -785,9 +785,11 @@
       "tariffId": "Tariff ID",
       "network": "Network",
       "country": "Country",
-      "pricePerKwh": "Price (€/kWh)"
+      "pricePerKwh": "Price excl. VAT (€/kWh)",
+      "priceWithVat": "Price incl. 21% VAT (€/kWh)"
     },
-    "footer": "Excluding tax per kWh…"
+    "unavailable": "The price is temporarily unavailable. Please try again later.",
+    "footer": "The tariff is the price per kWh excluding VAT. The price including VAT is calculated for reference."
   },
   "offlineBanner": {
     "offline": "You are offline"

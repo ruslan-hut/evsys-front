@@ -27,6 +27,7 @@ export const environment = {
   mailSubscriptions: '/mail/subscriptions',
   paymentRetries: '/payment/retries',
   webhooks: '/webhooks',
+  roamingTariffs: '/roaming/tariffs',
   debug: false,
   firebaseConfig: {
     apiKey: "fb-api-key",

@@ -1,17 +1,32 @@
 <gk-page-header
   [title]="'nav.roamingTariff' | translate"
-  [subtitle]="updated ? ('tariff.updatedBy' | translate) + ' ' + updated : ''"
+  [subtitle]="updated() ? ('tariff.updatedBy' | translate) + ' ' + updated() : ''"
 />
 
 <p class="intro">{{ 'tariff.intro' | translate }}</p>
 
+<div class="progress">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>
+
 <section class="card card-flush">
-  <gk-table [rows]="rows" [columns]="columns()" [trackBy]="track">
+  <gk-table
+    [rows]="rows()"
+    [columns]="columns()"
+    [trackBy]="track"
+    [loading]="loading()"
+    [emptyText]="'tariff.unavailable' | translate"
+  >
     <ng-template gkCell="id" let-row><span class="mono">{{ row.id }}</span></ng-template>
     <ng-template gkCell="network" let-row><span class="mono">ES*H2P</span></ng-template>
     <ng-template gkCell="country" let-row>Spain</ng-template>
     <ng-template gkCell="price" let-row>
-      {{ row.elements[0]?.price_components[0]?.price | currency: row.currency : 'symbol' : '1.2-3' }}
+      {{ row.price_per_kwh | currency: row.currency : 'symbol' : '1.2-3' }}
+    </ng-template>
+    <ng-template gkCell="priceVat" let-row>
+      {{ withVat(row.price_per_kwh) | currency: row.currency : 'symbol' : '1.2-3' }}
     </ng-template>
   </gk-table>
 </section>

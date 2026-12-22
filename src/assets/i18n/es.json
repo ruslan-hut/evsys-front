@@ -785,9 +785,11 @@
       "tariffId": "ID de tarifa",
       "network": "Red",
       "country": "País",
-      "pricePerKwh": "Precio (€/kWh)"
+      "pricePerKwh": "Precio sin IVA (€/kWh)",
+      "priceWithVat": "Precio con IVA del 21 % (€/kWh)"
     },
-    "footer": "Impuestos excluidos por kWh…"
+    "unavailable": "El precio no está disponible temporalmente. Inténtelo de nuevo más tarde.",
+    "footer": "La tarifa es el precio por kWh sin IVA. El precio con IVA se calcula a título orientativo."
   },
   "offlineBanner": {
     "offline": "Estás sin conexión"

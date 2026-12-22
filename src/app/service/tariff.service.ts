@@ -1,37 +1,20 @@
-import {Injectable} from "@angular/core";
-import {Tariff} from "../models/tariff";
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+import { environment } from '../../environments/environment';
+import { RoamingTariff } from '../models/tariff';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TariffService {
+  private readonly http = inject(HttpClient);
 
-  constructor() {
-  }
-
-  getTariff(): Tariff {
-    return {
-      data: [
-        {
-          id: '1',
-          currency: 'EUR',
-          elements: [
-            {
-              price_components: [
-                {
-                  type: 'ENERGY',
-                  price: 0.405,
-                  step_size: 1
-                }
-              ]
-            }
-          ],
-          last_updated: '2026-12-14T22:07:21Z'
-        }
-      ],
-      status_code: 1000,
-      status_message: 'Success',
-      timestamp: '2024-12-23T11:46:16Z'
-    }
+  /** The endpoint is public, so the request goes without a token for everyone. */
+  getRoamingTariffs(): Observable<RoamingTariff[]> {
+    return this.http.get<RoamingTariff[]>(environment.apiUrl + environment.roamingTariffs, {
+      headers: { 'skip-interceptor': 'true' }
+    });
   }
 }
