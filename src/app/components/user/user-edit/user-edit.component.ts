@@ -64,11 +64,15 @@ export class UserEditComponent implements OnInit {
   username: string | null = null;
   user: User | null = null;
 
-  roles = [
+  private readonly allRoles = [
     {value: '', label: 'userEdit.roles.user'},
     {value: 'operator', label: 'userEdit.roles.operator'},
     {value: 'admin', label: 'userEdit.roles.admin'}
   ];
+  /** Only an admin assigns roles; the server refuses anyone else (P-284). */
+  roles = this.accountService.isAdmin ? this.allRoles : this.allRoles.filter(r => r.value === '');
+  /** Nobody but an admin gives an access level above their own. */
+  readonly maxLevel = this.accountService.isAdmin ? 10 : (this.accountService.userValue?.access_level ?? 0);
 
   ngOnInit(): void {
     this.initForm();
@@ -88,7 +92,7 @@ export class UserEditComponent implements OnInit {
       name: [''],
       email: ['', [Validators.email]],
       role: [''],
-      access_level: [0, [Validators.min(0), Validators.max(10)]],
+      access_level: [0, [Validators.min(0), Validators.max(this.maxLevel)]],
       payment_plan: [''],
       warning_emails_enabled: [false],
       warning_email: ['', [Validators.email]]
@@ -120,7 +124,8 @@ export class UserEditComponent implements OnInit {
       username: user.username,
       name: user.name || '',
       email: user.email || '',
-      role: user.role || '',
+      // accounts that signed up themselves are stored with the role 'user', which the API refuses on save
+      role: user.role === 'user' ? '' : user.role || '',
       access_level: user.access_level || 0,
       payment_plan: user.payment_plan || '',
       warning_emails_enabled: user.warning_emails_enabled || false,
@@ -128,6 +133,13 @@ export class UserEditComponent implements OnInit {
     });
 
     this.form.get('username')?.disable();
+
+    // an operator's own role and level are shown but stay as they are
+    if (!this.accountService.isAdmin && user.username === this.accountService.userValue?.username) {
+      this.roles = this.allRoles.filter(r => r.value === (user.role || ''));
+      this.form.get('role')?.disable();
+      this.form.get('access_level')?.disable();
+    }
   }
 
   onSubmit(): void {

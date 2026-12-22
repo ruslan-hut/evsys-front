@@ -730,7 +730,6 @@
       "admin": "Administrator"
     },
     "accessLevel": "Access Level",
-    "accessLevelHint": "0-10",
     "paymentPlan": "Payment Plan",
     "paymentPlanPlaceholder": "Plan ID",
     "warningEmailsEnabled": "Payment warning emails",
