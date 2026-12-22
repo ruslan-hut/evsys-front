@@ -82,4 +82,7 @@
       }
     </mat-card-actions>
   </mat-card>
+  @if (accountService.isAdmin) {
+    <app-station-password [chargePointId]="chargePointId" />
+  }
 }

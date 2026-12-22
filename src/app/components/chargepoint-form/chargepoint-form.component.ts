@@ -12,6 +12,8 @@ import { ConnectorFormComponent } from '../connector-form/connector-form.compone
 import { MatButton } from '@angular/material/button';
 import { SortConnectorsPipe } from '../pipes/sortConnectorsPipe';
 import { TranslatePipe } from '@ngx-translate/core';
+import { StationPassword } from '../station-password/station-password';
+import { AccountService } from '../../service/account.service';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 
 @Component({
@@ -19,13 +21,15 @@ import { MatSlideToggle } from '@angular/material/slide-toggle';
     templateUrl: './chargepoint-form.component.html',
     styleUrls: ['./chargepoint-form.component.css'],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [MatCard, MatCardHeader, MatCardTitle, MatIcon, MatCardContent, FormsModule, MatInput, CdkTextareaAutosize, ConnectorFormComponent, MatCardActions, MatButton, SortConnectorsPipe, TranslatePipe, MatSlideToggle]
+    imports: [MatCard, MatCardHeader, MatCardTitle, MatIcon, MatCardContent, FormsModule, MatInput, CdkTextareaAutosize, ConnectorFormComponent, MatCardActions, MatButton, SortConnectorsPipe, TranslatePipe, MatSlideToggle, StationPassword]
 })
 export class ChargepointFormComponent implements OnInit {
   private readonly chargePointService = inject(ChargepointService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
+
+  protected readonly accountService = inject(AccountService);
 
   chargePointId!: string;
   chargePoint!: Chargepoint;
